@@ -4,16 +4,9 @@
 
 "use strict";
 
-import { getTranslatedDefault } from "../../common/method/process.mjs";
+import { assertEnvVarType, assertValidStdIoMode } from "../../common/method/io.mjs";
 import { _leaf_copyTo_, _leaf_yield_ } from "../../common/util/overlay.mjs";
-
-/** @type {Map<import("../../leaf.full/index.d.mts").LeafStdIoMode, "pipe"|"inherit"|"ignore">} */
-const stdioModeMap = new Map();
-stdioModeMap.set("inherit", "inherit");
-stdioModeMap.set("null", "ignore");
-stdioModeMap.set("piped", "pipe");
-
-const stdioDefault = getTranslatedDefault(stdioModeMap);
+import { stdioModeMap, stdioDefault } from "./common.mjs";
 
 /** @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} denoOpts
 * @returns {import("node:child_process").SpawnOptions & import("node:child_process").ExecFileOptionsWithBufferEncoding} */
@@ -32,6 +25,10 @@ export function fromDenoModern(denoOpts, isOutput = false) {
 		windowsRawArguments
 	} = denoOpts ?? {};
 	const newEnv = _leaf_copyTo_({}, env);
+	assertValidStdIoMode(stdin);
+	assertValidStdIoMode(stdout);
+	assertValidStdIoMode(stderr);
+	assertEnvVarType(newEnv);
 	return {
 		stdio: [
 			stdioModeMap.get(stdin) ?? stdioDefault[+isOutput].stdin,

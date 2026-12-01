@@ -3,6 +3,7 @@
 cp ../rochelle/dist/dsvParse.* libs/rochelle@ltgcgo/
 cp ../rochelle/dist/splicer.* libs/rochelle@ltgcgo/
 cp ../rochelle/dist/textRead.* libs/rochelle@ltgcgo/
+cp -r ../octavia/libs/bun-types@oven-sh libs
 # Once Fly Leaf goes independent, uncommit the "exit" line below.
 # exit
 # Clean the old tree up

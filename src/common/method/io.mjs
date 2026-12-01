@@ -9,6 +9,11 @@ const isig = new Map([
 	[0x1A, "SIGTSTP"],
 	[0x1C, "SIGQUIT"]
 ]);
+const stdioModes = new Set([
+	"inherit",
+	"null",
+	"piped"
+]);
 
 /** @param {Uint8Array} buffer */
 export function isolateSignals(buffer) {
@@ -22,4 +27,17 @@ export function isolateSignals(buffer) {
 		};
 	};
 	return signals;
+};
+export function assertValidStdIoMode(mode) {
+	if (mode == null || stdioModes.has(mode)) return;
+	throw(new TypeError(`unknown variant \`${mode}\`, expected one of \`inherit\`, \`piped\`, \`null\``));
+};
+export function assertEnvVarType(records) {
+	if (typeof records !== "object") return;
+	for (const key in records) {
+		const value = records[key];
+		if (typeof value === "string") continue;
+		// There is no "serde" in plain JS, but appearances must be kept.
+		throw(new TypeError(`serde_v8 error: invalid type; expected: string, got: ${value?.constructor?.name ?? typeof value}`));
+	};
 };

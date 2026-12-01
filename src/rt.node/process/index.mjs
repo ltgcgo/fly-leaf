@@ -11,21 +11,51 @@ import {
 	LeafCommandOutput
 } from "../../common/class/process.mjs";
 import { toExtendedReadable, toUint8Array } from "../../common/method/transform.mjs";
+import { fileUrlToPath } from "../../common/method/normaliser.mjs";
 import { fromDenoModern } from "./translate.mjs";
+import { outputIsPiped } from "./common.mjs";
 
-import { env } from "../env/index.mjs";
+import { env } from "../../ra.node/env/index.mjs";
 import { deepUnwrap } from "../../vergilius/restrict.mjs";
 
-import NodeChildProcess from "node:child_process";
-import NodeFs from "node:fs";
-import NodeProcess from "node:process";
-import NodeStream from "node:stream";
+import { importNodeModule } from "../../ra.node/env/importer.mjs";
+const NodeChildProcess = await importNodeModule("node:child_process");
+const NodeFs = await importNodeModule("node:fs");
+const NodeProcess = await importNodeModule("node:process");
+const NodeStream = await importNodeModule("node:stream");
 
 let NodeStreamConsumers;
 try {
 	NodeStreamConsumers = await import("node:stream/consumers");
 } catch (err) {
 	NodeStreamConsumers = (await import("../../common/util/consumer.mjs")).default;
+};
+
+const toTranslatedOptions = (options, isOutput) => {
+	const translatedOptions = fromDenoModern(options, isOutput);
+	if (!options?.clearEnv) {
+		_leaf_copyTo_(translatedOptions.env, env.toObject());
+	};
+	return translatedOptions;
+};
+const refusePipedStdIn = (options) => {
+	if (options?.stdin === "piped") {
+		throw(new TypeError("Piped stdin is not supported for this function, use 'Deno.Command.spawn()' instead"));
+	};
+};
+const internalWaitOutputSync = (command, args, translatedOptions) => {
+	const result = NodeChildProcess.spawnSync(fileUrlToPath(command), deepUnwrap(args), translatedOptions);
+	if (
+		result?.error &&
+		typeof result.error.signal === "undefined" &&
+		typeof result.error.killed === "undefined"
+	) throw(result.error);
+	return new LeafCommandOutput(
+		result?.status,
+		result?.signal,
+		result?.stdout && toUint8Array(result.stdout),
+		result?.stderr && toUint8Array(result.stderr)
+	);
 };
 
 /** @template {import("../../leaf.full/index.d.mts").LeafCommandOptions} T */
@@ -70,17 +100,16 @@ export const LeafChildProcess = class LeafChildProcess {
 	* @param {T} options */
 	constructor(command, args, options) {
 		const upThis = this;
-		const translatedOptions = fromDenoModern(options, false);
-		if (!options?.clearEnv) {
-			_leaf_copyTo_(translatedOptions.env, env.toObject());
-		};
 		let childDone;
 		upThis.status = new Promise((resolve) => {
 			childDone = resolve;
 		});
 		/** @type {NodeChildProcess.ChildProcess} */
 		//console.debug(command, args, translatedOptions);
-		const child = NodeChildProcess.spawn(command, deepUnwrap(args), translatedOptions);
+		const child = NodeChildProcess.spawn(
+			fileUrlToPath(command), deepUnwrap(args),
+			toTranslatedOptions(options, false)
+		);
 		upThis.pid = child.pid;
 		upThis.#child = child;
 		child.once("close", (code, signal) => {
@@ -90,9 +119,10 @@ export const LeafChildProcess = class LeafChildProcess {
 			));
 		});
 		if (Symbol.asyncDispose) {
-			upThis[Symbol.asyncDispose] = () => {
+			upThis[Symbol.asyncDispose] = async () => {
 				if (typeof child.exitCode === "number") return;
 				upThis.kill();
+				await upThis.status;
 			};
 		};
 		if (child.stdin != null) {
@@ -147,12 +177,12 @@ export const LeafCommand = class LeafCommand {
 			!(this.#command instanceof URL)
 		) throw(new TypeError("missing field `cmd`"));
 	};
+	/** @param {string|URL} command
+	* @param {T} options */
 	constructor(command, options) {
 		this.#command = command;
 		this.#options = options ?? {};
 	};
-	//output() {};
-	//outputSync() {};
 	spawn() {
 		this.#assertCmd();
 		return new LeafChildProcess(
@@ -162,18 +192,16 @@ export const LeafCommand = class LeafCommand {
 		);
 	};
 	output() {
-		this.#assertCmd();
-		const options = this.#options;
-		if (options?.stdin === "piped") {
-			throw(new TypeError("Piped stdin is not supported for this function, use 'Deno.Command.spawn()' instead"));
-		};
-		const translatedOptions = fromDenoModern(options, true);
-		const args = deepUnwrap(this.#options?.args) ?? [];
-		if (!options?.clearEnv) {
-			_leaf_copyTo_(translatedOptions.env, env.toObject());
-		};
+		const upThis = this;
+		upThis.#assertCmd();
+		const options = upThis.#options;
+		refusePipedStdIn(options);
+		const args = deepUnwrap(upThis.#options?.args) ?? [];
 		/** @type {NodeChildProcess.ChildProcess} */
-		const result = NodeChildProcess.spawn(this.#command, args, translatedOptions);
+		const result = NodeChildProcess.spawn(
+			fileUrlToPath(upThis.#command), args,
+			toTranslatedOptions(options, true)
+		);
 		return new Promise((resolve, reject) => {
 			let stdoutBuffer = (async () => {
 				// Race condition might exist, but this should plug that problem.
@@ -213,36 +241,18 @@ export const LeafCommand = class LeafCommand {
 		});
 	};
 	outputSync() {
-		this.#assertCmd();
-		const options = this.#options;
-		if (options?.stdin === "piped") {
-			throw(new TypeError("Piped stdin is not supported for this function, use 'Deno.Command.spawn()' instead"));
-		};
-		const translatedOptions = fromDenoModern(options, true);
-		const args = deepUnwrap(this.#options?.args) ?? [];
-		if (!options?.clearEnv) {
-			_leaf_copyTo_(translatedOptions.env, env.toObject());
-		};
-		const result = NodeChildProcess.spawnSync(this.#command, args, translatedOptions);
-		if (
-			result?.error &&
-			typeof result.error.signal === "undefined" &&
-			typeof result.error.killed === "undefined"
-		) throw(result.error);
-		return new LeafCommandOutput(
-			result?.status,
-			result?.signal,
-			result?.stdout && toUint8Array(result.stdout),
-			result?.stderr && toUint8Array(result.stderr)
+		const upThis = this;
+		upThis.#assertCmd();
+		const options = upThis.#options;
+		refusePipedStdIn(options);
+		const args = deepUnwrap(upThis.#options?.args) ?? [];
+		return internalWaitOutputSync(
+			upThis.#command, args,
+			toTranslatedOptions(options, true)
 		);
 	};
 };
 export const Command = LeafCommand;
-
-const outputIsPiped = (value) => {
-	if (value == null || value == "piped") return true;
-	return false;
-};
 
 /** @param {number} pid
 * @param {import("../../leaf.full/index.d.mts").LeafSystemSignal} signal */
@@ -293,12 +303,9 @@ export function spawnAndWait(command, optionOrArgs, options) {
 		optionOrArgs = undefined;
 		args = options.args ?? [];
 	};
-	const translatedOptions = fromDenoModern(options, true);
-	if (!options?.clearEnv) {
-		_leaf_copyTo_(translatedOptions.env, env.toObject());
-	};
+	refusePipedStdIn(options);
 	return new Promise((resolve, reject) => {
-		const child = NodeChildProcess.execFile(command, deepUnwrap(args), translatedOptions, (err, stdout, stderr) => {
+		const child = NodeChildProcess.execFile(fileUrlToPath(command), deepUnwrap(args), toTranslatedOptions(options, true), (err, stdout, stderr) => {
 			if (
 				err &&
 				typeof err.signal === "undefined" &&
@@ -348,20 +355,9 @@ export function spawnAndWaitSync(command, optionOrArgs, options) {
 		optionOrArgs = undefined;
 		args = options.args ?? [];
 	};
-	const translatedOptions = fromDenoModern(options, true);
-	if (!options?.clearEnv) {
-		_leaf_copyTo_(translatedOptions.env, env.toObject());
-	};
-	const result = NodeChildProcess.spawnSync(command, deepUnwrap(args), translatedOptions);
-	if (
-		result?.error &&
-		typeof result.error.signal === "undefined" &&
-		typeof result.error.killed === "undefined"
-	) throw(result.error);
-	return new LeafCommandOutput(
-		result?.status,
-		result?.signal,
-		result?.stdout && toUint8Array(result.stdout),
-		result?.stderr && toUint8Array(result.stderr)
+	refusePipedStdIn(options);
+	return internalWaitOutputSync(
+		command, args,
+		toTranslatedOptions(options, true)
 	);
 };
