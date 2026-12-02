@@ -17,7 +17,7 @@ else
 fi
 case "$selectedRuntime" in
 	"ant")
-		ant --preload "./src/loader/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
+		ant --input-type=module --preload "./src/loader/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	"bun")
 		bun --preload "./src/loader/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}

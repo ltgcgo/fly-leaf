@@ -15,6 +15,8 @@ _Fly Leaf_ makes all runtimes report as `Deno 2.9.8`, which is the current compa
 
 Like the project and want to support it? Learn how in the parent project Octavia ([Codeberg](https://codeberg.org/ltgc/octavia/), [GitHub](https://github.com/ltgcgo/octavia/))!
 
+Looking for runtime container images without Fly Leaf bundled? Check out Stratus([Docker Hub](https://hub.docker.com/r/ltgc/stratus), [GitHub Packages](https://github.com/orgs/ltgcgo/packages/container/package/stratus), [Codeberg Packages](https://codeberg.org/ltgc/-/packages/container/stratus), [Codeberg](https://codeberg.org/ltgc/stratus), [GitHub](https://github.com/ltgcgo/stratus))!
+
 ## Quick Start
 Vendoring is the current recommended approach for loading _Fly Leaf_ that sidesteps runtime feature support altogether. All examples below assume the library is vendored under `./libs/fly-leaf@ltgcgo/`.
 
@@ -28,19 +30,21 @@ If you're sure a crashing component is intended for a web-compliant environment 
 ### Deno globals
 The Fly Leaf loader can be used if a component expects Deno globals. If provided in releases, you can use the `bell ...` (Belladonna) helper instead.
 
-- Ant: `ant --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
+- Ant: `ant --input-type=module --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Bun: `bun run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Deno: `deno run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Ende: `ende run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Node.js: `node --import ./libs/fly-leaf@ltgcgo/loader.mjs ...`
+- Porffor: `porf --module --import ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 
 Async-only variants are available as well.
 
-- Ant: `ant --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
+- Ant: `ant --input-type=module --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Bun: `bun run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Deno: `deno run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Ende: `ende run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Node.js: `node --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
+- Porffor: `porf --module --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 
 All supported runtimes set `Deno.version.backend` and `Deno.version.engine`. For a list of valid values, see the [runtimes](#runtimes) section below.
 
@@ -107,7 +111,7 @@ Fly Leaf offers two separate variants of the same Deno API. Unless absolutely ne
 
 ### Additional features
 #### Common baseline
-- Testing and benchmarking: Whenever an environment lacks native validator and benchmark runners, Fly Leaf will supply its own fallback version. Setting `LEAF_COMMON_VALIDATOR` to `1` forces such fallbacks regardless of runtime availability.
+- Testing and benchmarking: Whenever an environment lacks native validator and benchmark runners, Fly Leaf will supply its own fallback version. Setting `LEAF_BASIC_VALIDATOR` to `1` forces such fallbacks regardless of runtime availability.
 - Tracing: For certain operations and APIs, Fly Leaf (or Vergilius) offers traces printed in the standard output. Setting `VERGILIUS_PRINT_TRACE` to `0` or leaving it unset to disable it, or to `1` (`light`), `2` (`medium`), `3` (`deep`) and `4` (`insane`) to enable various levels of verbosity.
 
 #### Deno deprecated
@@ -117,12 +121,13 @@ These are the features deprecated by the Deno runtime. Fly Leaf re-implements al
 Any deprecated feature that relies on resource IDs will not be re-implemented.
 
 #### Web
-- [ ] `TextDecoder` polyfill
-- [ ] `TextEncoder` polyfill
-- [ ] `Uint8Array.fromBase64` polyfill (provided via Rochelle)
-- [ ] `Uint8Array.fromHex` polyfill (provided via Rochelle)
-- [ ] `Uint8Array.prototype.toBase64` polyfill (provided via Rochelle)
-- [ ] `Uint8Array.prototype.toHex` polyfill (provided via Rochelle)
+- [ ] [Background Tasks API](https://developer.mozilla.org/en-US/docs/Web/API/Background_Tasks_API) polyfill ([`requestIdleCallback`](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback), [`cancelIdleCallback`](https://developer.mozilla.org/en-US/docs/Web/API/Window/cancelIdleCallback), [`IdleDeadline`](https://developer.mozilla.org/en-US/docs/Web/API/IdleDeadline))
+- [ ] [`TextDecoder`](https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder) polyfill
+- [ ] [`TextEncoder`](https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder) polyfill
+- [ ] [`Uint8Array.fromBase64`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/fromBase64) polyfill (provided via Rochelle)
+- [ ] [`Uint8Array.fromHex`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/fromHex) polyfill (provided via Rochelle)
+- [ ] [`Uint8Array.prototype.toBase64`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/toBase64) polyfill (provided via Rochelle)
+- [ ] [`Uint8Array.prototype.toHex`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/toHex) polyfill (provided via Rochelle)
 
 ## Out-of-scope
 ### Deno features
