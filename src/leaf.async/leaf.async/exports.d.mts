@@ -31,6 +31,12 @@ export * from "./io.d.mts";
 export type * from "./fs.d.mts";
 export * from "./fs.d.mts";
 
+export type * from "./net.d.mts";
+export * from "./net.d.mts";
+
+export type * from "./web.d.mts";
+export * from "./web.d.mts";
+
 //export type * from "./process.d.mts";
 export {
 	LeafChildProcess, ChildProcess,
@@ -44,6 +50,7 @@ export {
 	LeafChildRunStatusLegacy,
 	LeafChildRunStatusModern, CommandStatus,
 	LeafCommand, Command,
+	LeafCommandDetailsCommon,
 	LeafCommandFailedOutput,
 	LeafCommandOptions, CommandOptions,
 	LeafCommandOutput, CommandOutput,
@@ -52,7 +59,10 @@ export {
 	LeafStdIoMode, NodeStdIoMode,
 
 	kill,
-	run,
-	spawn,
+	run, leafRun,
+	spawn, leafSpawn,
 	spawnAndWait
 } from "./process.d.mts";
+
+export type * from "./validate.d.mts";
+export * from "./validate.d.mts";

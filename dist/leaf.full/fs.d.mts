@@ -5,7 +5,8 @@
 // WIP: Translate Node.js errors into Deno-native errors.
 
 import {
-	DisposableObject
+	DisposableObject,
+	MethodFunctionSync
 } from "../leaf.async/conventions.d.mts";
 import {
 	LeafSeekMode
@@ -27,7 +28,7 @@ export class LeafFsFile extends LeafFsFileAsync implements DisposableObject, Dis
 	/**  */
 	lockSync(exclusive?: boolean): void;
 	/**  */
-	readSync(buffer: Uint8Array): number|null;
+	readonly readSync?: MethodFunctionSync<Uint8Array, number|null>;
 	/**  */
 	seekSync(offset: number|bigint, whence: LeafSeekMode): number;
 	/** The synchronous variant of `stat`. */
@@ -45,9 +46,9 @@ export class LeafFsFile extends LeafFsFileAsync implements DisposableObject, Dis
 	/**  */
 	utimeSync(atime: number|Date, mtime: number|Date): void;
 	/**  */
-	writeSync(buffer: Uint8Array): number;
+	readonly writeSync?: MethodFunctionSync<Uint8Array, number>;
 }
-export type FsFile = LeafFsFile;
+export const FsFile: typeof LeafFsFile;
 
 /** The synchronous variant of `chmod`. */
 export function chmodSync(path: string|URL, mode: number): void;

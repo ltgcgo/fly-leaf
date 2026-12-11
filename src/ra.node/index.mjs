@@ -8,7 +8,11 @@ import "../vergilius/init.mjs";
 export * from "../common/constant/index.mjs";
 export * from "./version.mjs";
 export * from "./buildInfo.mjs";
-export * from "./permission/index.mjs";
+
+import LeafErrorsObject from "../common/class/error.mjs"
+export const errors = LeafErrorsObject;
+
+export * from "../common/util/permBaseAsync.mjs";
 export * from "./env/index.mjs";
 export * from "./io/index.mjs";
 export * from "./fs/index.mjs";

@@ -13,6 +13,8 @@ export default async function loadGlobal(LeafInstance) {
 	if (!globalThis.self) globalThis.self = globalThis;
 	if (!self.window) self.window = self;
 
+	self.Leaf = Leaf;
+
 	if (self.Ende) {
 		if (!self.Deno) {
 			self.Deno = self.Ende;
@@ -47,7 +49,7 @@ export default async function loadGlobal(LeafInstance) {
 	const oldGlobal = globalThis;
 	init(oldGlobal.Deno);
 	const oldDeno = self.Deno;
-	if (printTrace > 0 || getPrintInternal()) {
+	if (printTrace > 1 || getPrintInternal()) {
 		if (printTrace > 0) {
 			console.debug(`[\x1b[1;37mFly Leaf\x1b[0m] Adjusting globals...`);
 		};

@@ -2,6 +2,11 @@
 // 2026-2026 © Lightingale Community
 // Licensed under GNU LGPL v3.0+ license.
 
+import {
+	MethodFunctionAsync,
+	MethodFunctionSync
+} from "./conventions.d.mts";
+
 export type LeafPermName = "env"|"ffi"|"import"|"net"|"read"|"run"|"sys"|"write";
 export type PermissionName = LeafPermName;
 
@@ -147,7 +152,7 @@ export class LeafPermStatus extends EventTarget {
 		handler: (
 			this: LeafPermStatus,
 			ev: LeafPermStatusEvents[eventType]
-		)=>any|EventListenerOrEventListenerObject,
+		) => any|EventListenerOrEventListenerObject,
 		options?: AddEventListenerOptions|boolean
 	): void;
 	removeEventListener<eventType extends keyof LeafPermStatusEvents>(
@@ -155,11 +160,11 @@ export class LeafPermStatus extends EventTarget {
 		handler: (
 			this: LeafPermStatus,
 			ev: LeafPermStatusEvents[eventType]
-		)=>any|EventListenerOrEventListenerObject,
+		) => any|EventListenerOrEventListenerObject,
 		options?: EventListenerOptions|boolean
 	): void;
 }
-export type PermissionStatus = LeafPermStatus;
+export const PermissionStatus: LeafPermStatus;
 
 /** The Deno permissions API, which is based on the web [permissions API](https://developer.mozilla.org/en-US/docs/Web/API/Permissions_API) but adapted for non-browser uses.
 *
@@ -176,12 +181,12 @@ export class LeafPermissions {
 	/** Revoke a permission. */
 	revoke(details: LeafPermDetails): Promise<LeafPermStatus>;
 }
-export type Permissions = LeafPermissions;
+export const Permissions: LeafPermissions;
 
 /** Individual synchronous hooks communicating with the native runtime. */
-export type LeafPermHookMethodSync = (details: LeafPermDetails) => LeafPermStatus;
+export type LeafPermHookMethodSync = MethodFunctionSync<LeafPermDetails, LeafPermStatus>;
 /** Individual asynchronous hooks communicating with the native runtime. */
-export type LeafPermHookMethodAsync = (details: LeafPermDetails) => Promise<LeafPermStatus>;
+export type LeafPermHookMethodAsync = MethodFunctionAsync<LeafPermDetails, LeafPermStatus>;
 export type LeafPermHookMethodBoth = [LeafPermHookMethodSync, LeafPermHookMethodAsync|undefined];
 /** Collection of communication hooks. */
 export type LeafPermRuntimeHookMapBoth = Map<LeafPermName, LeafPermHookMethodBoth>;

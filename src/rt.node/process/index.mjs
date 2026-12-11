@@ -5,7 +5,10 @@
 "use strict";
 
 import { _leaf_copyTo_ } from "../../common/util/overlay.mjs";
-import { allSystemSignals } from "../../common/constant/system.mjs";
+import {
+	allSystemSignals,
+	SymbolMixedAsyncParadigmResult
+} from "../../common/constant/system.mjs";
 import {
 	LeafChildRunStatusModern,
 	LeafCommandOutput
@@ -13,7 +16,7 @@ import {
 import { toExtendedReadable, toUint8Array } from "../../common/method/transform.mjs";
 import { fileUrlToPath } from "../../common/method/normaliser.mjs";
 import { fromDenoModern } from "./translate.mjs";
-import { outputIsPiped } from "./common.mjs";
+import { assertCommandSync, outputIsPiped } from "./common.mjs";
 
 import { env } from "../../ra.node/env/index.mjs";
 import { deepUnwrap } from "../../vergilius/restrict.mjs";
@@ -95,6 +98,7 @@ export const LeafChildProcess = class LeafChildProcess {
 			return this.#so;
 		};
 	};
+	[SymbolMixedAsyncParadigmResult];
 	/** @param {string|URL} command
 	* @param {string[]?} args
 	* @param {T} options */
@@ -104,14 +108,34 @@ export const LeafChildProcess = class LeafChildProcess {
 		upThis.status = new Promise((resolve) => {
 			childDone = resolve;
 		});
-		/** @type {NodeChildProcess.ChildProcess} */
+		let mixedResolve, mixedReject;
+		upThis[SymbolMixedAsyncParadigmResult] = new Promise((resolve, reject) => {
+			mixedResolve = resolve;
+			mixedReject = reject;
+		});
 		//console.debug(command, args, translatedOptions);
+		/** @type {NodeChildProcess.ChildProcess} */
 		const child = NodeChildProcess.spawn(
 			fileUrlToPath(command), deepUnwrap(args),
 			toTranslatedOptions(options, false)
 		);
 		upThis.pid = child.pid;
 		upThis.#child = child;
+		child.once("error", (err) => {
+			if (
+				err &&
+				typeof err.signal === "undefined" &&
+				typeof err.killed === "undefined"
+			) {
+				try {
+					child.kill("SIGKILL");
+				} catch (err) {};
+				mixedReject(err);
+			};
+		});
+		child.once("spawn", () => {
+			mixedResolve();
+		});
 		child.once("close", (code, signal) => {
 			childDone(new LeafChildRunStatusModern(
 				code ?? child.exitCode,
@@ -184,12 +208,25 @@ export const LeafCommand = class LeafCommand {
 		this.#options = options ?? {};
 	};
 	spawn() {
-		this.#assertCmd();
+		const upThis = this;
+		upThis.#assertCmd();
+		assertCommandSync(upThis.#command, upThis.#options?.cwd);
 		return new LeafChildProcess(
-			this.#command,
-			this.#options?.args,
-			this.#options
+			upThis.#command,
+			upThis.#options?.args,
+			upThis.#options
 		);
+	};
+	async leafSpawn() {
+		const upThis = this;
+		upThis.#assertCmd();
+		const child = new LeafChildProcess(
+			upThis.#command,
+			upThis.#options?.args,
+			upThis.#options
+		);
+		await child[SymbolMixedAsyncParadigmResult];
+		return child;
 	};
 	output() {
 		const upThis = this;
@@ -286,7 +323,25 @@ export function spawn(command, optionOrArgs, options) {
 		optionOrArgs = undefined;
 		args = options.args;
 	};
+	assertCommandSync(fileUrlToPath(command), options?.cwd);
 	return new LeafChildProcess(command, args, options);
+};
+/** @param {string|URL} command
+* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} options */
+export async function leafSpawn(command, optionOrArgs, options) {
+	/** @type {string[]?} */
+	let args;
+	if (optionOrArgs instanceof Array) {
+		args = optionOrArgs;
+		options = options ?? {};
+	} else if (options == null) {
+		options = optionOrArgs ?? {};
+		optionOrArgs = undefined;
+		args = options.args;
+	};
+	const child = new LeafChildProcess(command, args, options);
+	await child[SymbolMixedAsyncParadigmResult];
+	return child;
 };
 
 /** @param {string|URL} command

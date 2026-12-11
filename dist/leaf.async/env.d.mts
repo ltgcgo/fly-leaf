@@ -2,7 +2,7 @@
 // 2026-2026 © Lightingale Community
 // Licensed under GNU LGPL v3.0+ license.
 
-/** The vanilla Deno version object. */
+/** The vanilla Deno submodule version object. */
 declare interface DenoVersion {
 	/** The version of Deno Fly Leaf is posing as. */
 	deno: string;
@@ -15,7 +15,7 @@ declare interface DenoVersion {
 	* Presence of this field does not indicate the runtime being based on V8, as some V8-free runtimes like Bun sets this field regardless. */
 	v8?: string;
 }
-/** The Node.js-compatible version object. */
+/** The Node.js-compatible submodule version object. */
 declare interface NodeVersion {
 	/** Node.js-native module version. */
 	acorn?: string;
@@ -35,8 +35,6 @@ declare interface NodeVersion {
 	cjs_module_lexer?: string;
 	/** Node.js-compatible module version. */
 	cldr?: string;
-	/** Deno-native module version. */
-	deno?: string;
 	/** Node.js-compatible module version. */
 	icu?: string;
 	/** Node.js-native module version. */
@@ -97,7 +95,7 @@ declare interface NodeVersion {
 	usockets?: string;
 	/** Ant-native module version. */
 	utf8proc?: string;
-	/** Node.js-compatible module version. */
+	/** `libuv`. */
 	uv: string;
 	/** Bun-native module version. */
 	uwebsockets?: string;
@@ -115,6 +113,21 @@ declare interface NodeVersion {
 	zlib: string;
 	/** Node.js-compatible module version. */
 	zstd?: string;
+}
+/** The Txiki.js submodule version object. */
+declare interface TxikiVersion {
+	/** Txiki.js-native module version. */
+	lws?: string;
+	/** Txiki.js-native module version. */
+	mimalloc?: number;
+	/** Txiki.js-native module version. */
+	quickjs?: string;
+	/** Txiki.js-native module version. */
+	sqlite3?: string;
+	/** Txiki.js-native module version. */
+	tjs?: string;
+	/** Txiki.js-native module version. */
+	wamr?: string;
 }
 /** The Deno version object extended by Fly Leaf. */
 declare interface LeafVersionBase extends DenoVersion {
@@ -139,7 +152,18 @@ declare interface LeafVersionBase extends DenoVersion {
 	* This field is always provided, but made optional to satisfy type checks from the real Deno counterpart. */
 	asyncOnly?: boolean;
 	/** The runtime-native versions object. */
-	versions?: Record<string, string>|DenoVersion|NodeVersion;
+	versions?: Record<string, string>|(DenoVersion & NodeVersion & TxikiVersion);
+}
+/** Andromeda. */
+declare interface LeafVersionAndromeda extends LeafVersionBase {
+	/** The actual backend behind Fly Leaf.
+	*
+	* This field is always provided, but made optional to satisfy type checks from the real Deno counterpart. */
+	backend?: "Andromeda";
+	/** The actual JS engine behind the runtime.
+	*
+	* This field is always provided, but made optional to satisfy type checks from the real Deno counterpart. */
+	engine?: "Nova";
 }
 /** Ant. */
 declare interface LeafVersionAnt extends LeafVersionBase {
@@ -219,20 +243,27 @@ declare interface LeafVersionTxiki extends LeafVersionBase {
 	engine?: "QuickJS";
 }
 /** The Deno version object extended by Fly Leaf. */
-export type LeafVersion = LeafVersionAnt|LeafVersionBun|LeafVersionDeno|LeafVersionEnde|LeafVersionNode|LeafVersionPorffor|LeafVersionTxiki;
+export type LeafVersion = LeafVersionAndromeda|LeafVersionAnt|LeafVersionBun|LeafVersionDeno|LeafVersionEnde|LeafVersionNode|LeafVersionPorffor|LeafVersionTxiki;
 /** The Deno version object extended by Fly Leaf. */
 export type Version = LeafVersion;
 /** The Deno version object extended by Fly Leaf. */
 export const version: LeafVersion;
+
+/** All possible supported processor architectures in the LLVM format. */
+export type LeafArchLLVM = "arm"|"armeb"|"aarch64"|"aarch64_be"|"loongarch64"|"mips"|"mipsel"|"mips64"|"mips64el"|"ppc"|"ppcle"|"ppc64"|"ppc64le"|"riscv32"|"riscv32be"|"riscv64"|"riscv64be"|"systemz"|"wasm32"|"x86"|"x86_64"|"unknown";
+/** All possible supported processor architectures in the LTGC format. */
+export type LeafArchLTGC = "arm32"|"arm32be"|"arm64"|"arm64be"|"loong64"|"mips"|"mipsle"|"mips64"|"mips64le"|"ppc"|"ppcle"|"ppc64"|"ppc64le"|"riscv32"|"riscv32be"|"riscv64"|"riscv64be"|"s390"|"s390x"|"wasm32"|"x86"|"amd64"|"unknown";
+/** All possible supported operating systems in the Deno format. */
+export type LeafOSID = "aix"|"android"|"cygwin"|"darwin"|"freebsd"|"haiku"|"illumos"|"linux"|"netbsd"|"openbsd"|"solaris"|"windows"|"unknown";
 
 /** The Deno build information object. */
 declare interface DenoBuildInfo {
 	/** Processor architecture of the current machine in the LLVM format.
 	*
 	* Fly Leaf permits way more than the original runtime, because it allows Deno code to be run on not just `aarch64` and `x86_64`. */
-	arch: "arm"|"armeb"|"aarch64"|"aarch64_be"|"loongarch64"|"mips"|"mipsel"|"mips64"|"mips64el"|"ppc"|"ppcle"|"ppc64"|"ppc64le"|"riscv32"|"riscv32be"|"riscv64"|"riscv64be"|"systemz"|"wasm32"|"x86"|"x86_64";
+	arch: LeafArchLLVM;
 	/** Operating system ID of the current machine. */
-	os: "aix"|"android"|"cygwin"|"darwin"|"freebsd"|"haiku"|"illumos"|"linux"|"netbsd"|"openbsd"|"solaris"|"windows";
+	os: LeafOSID;
 	/** Unknown attribute that's always false. Set to `boolean` here in case this does not satisfy the real Deno build object. */
 	standalone: boolean;
 	/** Compile target specifier in the LLVM format.
@@ -251,7 +282,7 @@ declare interface DenoBuildInfo {
 /** The Deno build information object extended by Fly Leaf. */
 declare interface LeafBuildInfo extends DenoBuildInfo {
 	/** The processor architecture of the current machine in LTGC format. */
-	archNormal?: "arm32"|"arm32be"|"arm64"|"arm64be"|"loong64"|"mips"|"mipsle"|"mips64"|"mips64le"|"ppc"|"ppcle"|"ppc64"|"ppc64le"|"riscv32"|"riscv32be"|"riscv64"|"riscv64be"|"s390"|"s390x"|"wasm32"|"x86"|"amd64";
+	archNormal?: LeafArchLTGC;
 }
 /** The Deno build information object extended by Fly Leaf. */
 export type BuildInfo = LeafBuildInfo;

@@ -6,6 +6,7 @@
 
 import {
 	DisposableObject,
+	MethodFunctionAsync,
 	WrappedAbortSignal
 } from "./conventions.d.mts";
 import {
@@ -93,11 +94,11 @@ export class LeafFsFile implements DisposableObject, Disposable {
 	[Symbol.dispose](): void;
 	/** The binary content to read from the file, present in a WHATWG readable stream.
 	*
-	* The stream takes the ownership of the file, where closing and aborting it closes the file automatically. Avoid other non-metadata operations as long as the stream is in use. */
+	* The stream takes the ownership of the file, where closing and aborting it closes the file automatically. Avoid other non-metadata operations as long as the stream is in use, including the other stream. */
 	readable: ReadableStream<Uint8Array>;
 	/** The binary content to write to the file, present in a WHATWG writable stream.
 	*
-	* The stream takes the ownership of the file, where closing and aborting it closes the file automatically. Avoid other non-metadata operations as long as the stream is in use. */
+	* The stream takes the ownership of the file, where closing and aborting it closes the file automatically. Avoid other non-metadata operations as long as the stream is in use, including the other stream. */
 	writable: WritableStream<Uint8Array>;
 	/** Close the file. */
 	close(): void;
@@ -106,7 +107,7 @@ export class LeafFsFile implements DisposableObject, Disposable {
 	/**  */
 	lock(exclusive?: boolean): Promise<void>;
 	/**  */
-	read(buffer: Uint8Array): Promise<number|null>;
+	readonly read?: MethodFunctionAsync<Uint8Array, number|null>;
 	/**  */
 	seek(offset: number|bigint, whence: LeafSeekMode): Promise<number>;
 	/** Same as `LeafStandardTeleTypeInput.setRaw`. */
@@ -126,9 +127,9 @@ export class LeafFsFile implements DisposableObject, Disposable {
 	/**  */
 	utime(atime: number|Date, mtime: number|Date): Promise<void>;
 	/**  */
-	write(buffer: Uint8Array): Promise<number>;
+	readonly write?: MethodFunctionAsync<Uint8Array, number>;
 }
-export type FsFile = LeafFsFile;
+export const FsFile: typeof LeafFsFile;
 
 /** Options for temporary entity creation. */
 export interface LeafMakeTempOptions {

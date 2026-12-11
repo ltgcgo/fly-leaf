@@ -1,6 +1,8 @@
 # Fly Leaf
 > [_Grief is the price we may pay. With flying leaves, sparks, thorns and ember, we may not have to._](https://www.fimfiction.net/story/353594/grief-is-the-price-we-pay)
 
+> [I JUST WANT MY DINOSAUR BACK. You cannot just `Deno.exit(0)` an entire runtime.](https://blog.webb.page/WM-105)
+
 > **Warning**
 >
 > _Fly Leaf_ is not yet ready for prime time. It's currently still being developed as a component of _Octavia_, with all activities in the parent repository.
@@ -15,10 +17,12 @@ _Fly Leaf_ makes all runtimes report as `Deno 2.9.8`, which is the current compa
 
 Like the project and want to support it? Learn how in the parent project Octavia ([Codeberg](https://codeberg.org/ltgc/octavia/), [GitHub](https://github.com/ltgcgo/octavia/))!
 
-Looking for runtime container images without Fly Leaf bundled? Check out Stratus([Docker Hub](https://hub.docker.com/r/ltgc/stratus), [GitHub Packages](https://github.com/orgs/ltgcgo/packages/container/package/stratus), [Codeberg Packages](https://codeberg.org/ltgc/-/packages/container/stratus), [Codeberg](https://codeberg.org/ltgc/stratus), [GitHub](https://github.com/ltgcgo/stratus))!
+Looking for runtime container images without Fly Leaf bundled? Check out Stratus ([Docker Hub](https://hub.docker.com/r/ltgc/stratus), [GitHub Packages](https://github.com/orgs/ltgcgo/packages/container/package/stratus), [Codeberg Packages](https://codeberg.org/ltgc/-/packages/container/stratus), [Codeberg](https://codeberg.org/ltgc/stratus), [GitHub](https://github.com/ltgcgo/stratus))!
 
 ## Quick Start
 Vendoring is the current recommended approach for loading _Fly Leaf_ that sidesteps runtime feature support altogether. All examples below assume the library is vendored under `./libs/fly-leaf@ltgcgo/`.
+
+Unless explicitly specified otherwise in the API documentation, always assume Fly Leaf to be reproducing exact behaviour of actual Deno. If it mismatches Deno deterministically and it's not documented, it is a bug in Fly Leaf unless Deno uses Node.js paradigms. If Leaf is genuinely unable to reproduce the API surface, at least without extra gotchas, `leaf*`-prefixed alternatives with more or less the same surface will be introduced alongside the non-prefixed versions with very basic guarantees.
 
 ### Conformance without shims
 If you're sure a crashing component is intended for a web-compliant environment without requiring any Deno API or runtime-specific API, you can choose to use the conformance script without Fly Leaf.
@@ -45,6 +49,20 @@ Async-only variants are available as well.
 - Ende: `ende run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Node.js: `node --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Porffor: `porf --module --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
+
+Directly using Fly Leaf types is possible as well.
+```js
+// The async-only variant.
+/** @import {} from "./libs/fly-leaf@ltgcgo/loadAsync.d.mts" */
+// The full variant.
+/** @import {} from "./libs/fly-leaf@ltgcgo/loader.d.mts" */
+```
+```ts
+// The async-only variant.
+import "./libs/fly-leaf@ltgcgo/loadAsync.d.mts";
+// The full variant.
+import "./libs/fly-leaf@ltgcgo/loader.d.mts";
+```
 
 All supported runtimes set `Deno.version.backend` and `Deno.version.engine`. For a list of valid values, see the [runtimes](#runtimes) section below.
 
@@ -101,6 +119,9 @@ Fly Leaf offers two separate variants of the same Deno API. Unless absolutely ne
   - Not recommended for validation due to upfront AOT costs. If tests and benchmarks are not supported, Fly Leaf will use its own universal fallback.
 - [**Txiki.js**](https://txikijs.org/): Async-only, WIP. Linux builds [available here](https://github.com/ltgcgo/build-service-bin/releases/tag/build-txiki), currently without FFI support.
   - Fly Leaf uses its own universal fallback for tests and benchmarks, as `tjs test` isn't an actual validation suite runner.
+- [Andromeda](https://tryandromeda.dev/): Investigating.
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/): Investigating. Async-only.
+- [LLRT](https://github.com/awslabs/llrt): Investigating.
 - [~~a-Shell `JSC`~~](https://github.com/holzschu/a-shell/blob/master/man/man1/jsc.1): Out of scope. Basic FS access, insufficient platform APIs.
 - [~~Boa~~](https://github.com/boa-dev/boa): Out of scope. Not an actual runtime.
 - [~~Javy~~](https://github.com/bytecodealliance/javy): Out of scope. Insufficient platform APIs.
