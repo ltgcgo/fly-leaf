@@ -5,6 +5,8 @@
 "use strict";
 
 import { toUint8Array } from "../../common/method/transform.mjs";
+import { assertNonNull } from "../../common/util/typeGuard.mjs";
+import { toFs } from "../../ra.node/error/translate.mjs";
 import {
 	linuxWriteFlags
 } from "../../ra.node/fs/translate.mjs";
@@ -15,45 +17,64 @@ const NodeAsyncFs = NodeFs.promises;
 
 /** @param {import("../../leaf.full/index.d.mts").LeafReadFileOptions} options */
 export async function readFile(path, options) {
-	return toUint8Array(await NodeAsyncFs.readFile(path, {
-		"signal": options?.signal
-	}));
+	assertNonNull(path, "path");
+	try {
+		return toUint8Array(await NodeAsyncFs.readFile(path, {
+			"signal": options?.signal
+		}));
+	} catch (err) {
+		throw(toFs("readfile", err));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafReadFileOptions} options */
 export async function readTextFile(path, options) {
-	return await NodeAsyncFs.readFile(path, {
-		"encoding": "utf-8",
-		"signal": options?.signal
-	});
+	assertNonNull(path, "path");
+	try {
+		return await NodeAsyncFs.readFile(path, {
+			"encoding": "utf-8",
+			"signal": options?.signal
+		});
+	} catch (err) {
+		throw(toFs("readfile", err));
+	};
 };
 
 /** @param {Uint8Array|ReadableStream<Uint8Array>} data
 * @param {import("../../leaf.full/index.d.mts").LeafWriteFileOptions} options */
 export async function writeFile(path, data, options = {}) {
+	assertNonNull(path, "path");
 	if (data?.constructor === Uint8Array) {
-		await NodeAsyncFs.writeFile(path, data, {
-			"flush": true,
-			"mode": options.mode,
-			"flag": linuxWriteFlags(options),
-			"signal": options?.signal
-		});
+		try {
+			await NodeAsyncFs.writeFile(path, data, {
+				"flush": true,
+				"mode": options.mode,
+				"flag": linuxWriteFlags(options),
+				"signal": options?.signal
+			});
+		} catch (err) {
+			throw(toFs("writefile", err));
+		};
 		return;
 	} else if (data?.constructor === ReadableStream) {
-		await NodeAsyncFs.writeFile(path, (async function *() {
-			for await (const chunk of data) {
-				if (chunk?.constructor === Uint8Array) {
-					yield chunk;
-				} else {
-					throw(new TypeError(`Data in the stream must be Uint8Array.`));
+		try {
+			await NodeAsyncFs.writeFile(path, (async function *() {
+				for await (const chunk of data) {
+					if (chunk?.constructor === Uint8Array) {
+						yield chunk;
+					} else {
+						throw(new TypeError(`Data in the stream must be Uint8Array.`));
+					};
 				};
-			};
-		})(), {
-			"flush": true,
-			"mode": options.mode,
-			"flag": linuxWriteFlags(options),
-			"signal": options?.signal
-		});
+			})(), {
+				"flush": true,
+				"mode": options.mode,
+				"flag": linuxWriteFlags(options),
+				"signal": options?.signal
+			});
+		} catch (err) {
+			throw(toFs("writefile", err));
+		};
 		return;
 	};
 	throw(new TypeError(`Data must be Uint8Array.`));
@@ -61,29 +82,38 @@ export async function writeFile(path, data, options = {}) {
 /** @param {string|ReadableStream<string>} data
 * @param {import("../../leaf.full/index.d.mts").LeafWriteFileOptions} options */
 export async function writeTextFile(path, data, options = {}) {
+	assertNonNull(path, "path");
 	if (typeof data === "string") {
-		await NodeAsyncFs.writeFile(path, data, {
-			"encoding": "utf-8",
-			"flush": true,
-			"mode": options.mode,
-			"flag": linuxWriteFlags(options)
-		});
-		return;
+		try {
+			await NodeAsyncFs.writeFile(path, data, {
+				"encoding": "utf-8",
+				"flush": true,
+				"mode": options.mode,
+				"flag": linuxWriteFlags(options)
+			});
+			return;
+		} catch (err) {
+			throw(toFs("writefile", err));
+		};
 	} else if (data?.constructor === ReadableStream) {
-		await NodeAsyncFs.writeFile(path, (async function *() {
-			for await (const chunk of data) {
-				if (typeof chunk === "string") {
-					yield chunk;
-				} else {
-					throw(new TypeError(`Data in the stream must be string.`));
+		try {
+			await NodeAsyncFs.writeFile(path, (async function *() {
+				for await (const chunk of data) {
+					if (typeof chunk === "string") {
+						yield chunk;
+					} else {
+						throw(new TypeError(`Data in the stream must be string.`));
+					};
 				};
-			};
-		})(), {
-			"encoding": "utf-8",
-			"flush": true,
-			"mode": options.mode,
-			"flag": linuxWriteFlags(options)
-		});
+			})(), {
+				"encoding": "utf-8",
+				"flush": true,
+				"mode": options.mode,
+				"flag": linuxWriteFlags(options)
+			});
+		} catch (err) {
+			throw(toFs("writefile", err));
+		};
 		return;
 	};
 	throw(new TypeError(`Data must be string.`));

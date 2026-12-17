@@ -9,6 +9,8 @@ import {
 	LeafMemoryUsage
 } from "../../common/class/systemInfo.mjs";
 import { allSystemSignals } from "../../common/constant/system.mjs";
+import { assertNonNull } from "../../common/util/typeGuard.mjs";
+import { toEnv } from "../error/translate.mjs";
 
 import { isCallSiteInternal } from "../../vergilius/restrict.mjs";
 
@@ -55,7 +57,12 @@ export function chdir(folder) {
 			break;
 		};
 	};
-	NodeProcess.chdir(folder);
+	assertNonNull(folder);
+	try {
+		NodeProcess.chdir(folder);
+	} catch (err) {
+		throw(toEnv("chdir", err));
+	};
 };
 export function cwd() {
 	return NodeProcess.cwd();
@@ -121,8 +128,8 @@ export function unrefTimer(scheduleId) {
 
 /** @param {Function} func
 * @param {number} duration */
-export function _leaf_web_setInterval_(func, duration) {
-	const response = NodeTimers.setInterval(func, duration);
+export function _leaf_web_setInterval_(...args) {
+	const response = NodeTimers.setInterval.apply(null, args);
 	if (isCallSiteInternal()) return response;
 	return schedulePool.assign(response);
 };
@@ -137,8 +144,8 @@ export function _leaf_web_clearInterval_(handle) {
 };
 /** @param {Function} func
 * @param {number} duration */
-export function _leaf_web_setTimeout_(func, duration) {
-	const response = NodeTimers.setTimeout(func, duration);
+export function _leaf_web_setTimeout_(...args) {
+	const response = NodeTimers.setTimeout.apply(null, args);
 	if (isCallSiteInternal()) return response;
 	return schedulePool.assign(response);
 };

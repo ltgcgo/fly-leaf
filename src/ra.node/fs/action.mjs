@@ -5,6 +5,8 @@
 "use strict";
 
 import { SymbolAsyncReady } from "../../common/constant/system.mjs";
+import { assertNonNull } from "../../common/util/typeGuard.mjs";
+import { toFs } from "../../ra.node/error/translate.mjs";
 import { LeafFsFile } from "./handle.mjs";
 import {
 	failureRetries,
@@ -20,10 +22,16 @@ let umaskCache = NodeProcess.umask(0o000);
 NodeProcess.umask(umaskCache);
 
 export async function chmod(path, mode) {
-	await NodeAsyncFs.chmod(path, mode);
+	assertNonNull(path, "path");
+	try {
+		await NodeAsyncFs.chmod(path, mode);
+	} catch (err) {
+		throw(toFs("chmod", err));
+	};
 };
 
 export async function chown(path, uid, gid) {
+	assertNonNull(path, "path");
 	if (
 		uid == null ||
 		gid == null
@@ -32,27 +40,48 @@ export async function chown(path, uid, gid) {
 		uid = uid ?? fileStat.uid;
 		gid = gid ?? fileStat.gid;
 	};
-	await NodeAsyncFs.chown(path, uid, gid);
+	try {
+		await NodeAsyncFs.chown(path, uid, gid);
+	} catch (err) {
+		throw(toFs("chown", err));
+	};
 };
 
 export async function copyFile(sourcePath, targetPath) {
-	const stat = await NodeAsyncFs.stat(sourcePath);
-	await NodeAsyncFs.copyFile(sourcePath, targetPath, NodeFs.constants.COPYFILE_FICLONE);
-	await NodeAsyncFs.chmod(targetPath, stat.mode);
+	assertNonNull(sourcePath, "sourcePath");
+	assertNonNull(targetPath, "targetPath");
+	try {
+		const stat = await NodeAsyncFs.stat(sourcePath);
+		await NodeAsyncFs.copyFile(sourcePath, targetPath, NodeFs.constants.COPYFILE_FICLONE);
+		await NodeAsyncFs.chmod(targetPath, stat.mode);
+	} catch (err) {
+		throw(toFs("copy", err, targetPath));
+	};
 };
 
 export async function create(path) {
-	const handle = new LeafFsFile(path, {
-		"write": true,
-		"create": true,
-		"truncate": true
-	});
-	await handle[SymbolAsyncReady];
-	return handle;
+	assertNonNull(path, "path");
+	try {
+		const handle = new LeafFsFile(path, {
+			"write": true,
+			"create": true,
+			"truncate": true
+		});
+		await handle[SymbolAsyncReady];
+		return handle;
+	} catch (err) {
+		throw(toFs("open", err));
+	};
 };
 
 export async function link(sourcePath, targetPath) {
-	await NodeAsyncFs.link(sourcePath, targetPath);
+	assertNonNull(sourcePath, "sourcePath");
+	assertNonNull(targetPath, "targetPath");
+	try {
+		await NodeAsyncFs.link(sourcePath, targetPath);
+	} catch (err) {
+		throw(toFs("link", err, targetPath));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafMakeTempOptions} options */
@@ -67,7 +96,7 @@ export async function makeTempDir(options) {
 			return path;
 		} catch (err) {
 			if (err?.code === "EEXIST") continue;
-			throw(err);
+			throw(toFs("tmpdir", err));
 			break;
 		};
 	};
@@ -89,7 +118,7 @@ export async function makeTempFile(options) {
 			return path;
 		} catch (err) {
 			if (err?.code === "EEXIST") continue;
-			throw(err);
+			throw(toFs("tmpfile", err));
 			break;
 		};
 	};
@@ -98,12 +127,13 @@ export async function makeTempFile(options) {
 
 /** @param {import("../../leaf.full/index.d.mts").LeafRemoveOptions} options */
 export async function remove(path, options) {
+	assertNonNull(path, "path");
 	try {
 		await NodeAsyncFs.rm(path, {
 			"recursive": options?.recursive ?? false
 		});
 	} catch (err) {
-		if (err.code !== "EISDIR" && err.code !== "ERR_FS_EISDIR") throw(err);
+		if (err.code !== "EISDIR" && err.code !== "ERR_FS_EISDIR") throw(toFs("remove", err));
 		await NodeAsyncFs.rmdir(path, {
 			"recursive": options?.recursive ?? false
 		});
@@ -111,16 +141,33 @@ export async function remove(path, options) {
 };
 
 export async function rename(sourcePath, targetPath) {
-	await NodeAsyncFs.rename(sourcePath, targetPath);
+	assertNonNull(sourcePath, "sourcePath");
+	assertNonNull(targetPath, "targetPath");
+	try {
+		await NodeAsyncFs.rename(sourcePath, targetPath);
+	} catch (err) {
+		throw(toFs("rename", err, targetPath));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafSymlinkOptions} options */
 export async function symlink(sourcePath, targetPath, options) {
-	await NodeAsyncFs.symlink(sourcePath, targetPath, options?.type);
+	assertNonNull(sourcePath, "sourcePath");
+	assertNonNull(targetPath, "targetPath");
+	try {
+		await NodeAsyncFs.symlink(sourcePath, targetPath, options?.type);
+	} catch (err) {
+		throw(toFs("symlink", err, targetPath));
+	};
 };
 
-export async function truncate(name, size) {
-	await NodeAsyncFs.truncate(name, size);
+export async function truncate(path, size) {
+	assertNonNull(path, "path");
+	try {
+		await NodeAsyncFs.truncate(path, size);
+	} catch (err) {
+		throw(toFs("truncate", err));
+	};
 };
 
 export function umask(mask) {
@@ -136,5 +183,10 @@ export function umask(mask) {
 };
 
 export async function utime(path, atime, mtime) {
-	await NodeAsyncFs.utimes(path, atime, mtime);
+	assertNonNull(path, "path");
+	try {
+		await NodeAsyncFs.utimes(path, atime, mtime);
+	} catch (err) {
+		throw(toFs("utime", err));
+	};
 };

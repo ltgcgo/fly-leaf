@@ -5,6 +5,8 @@
 "use strict";
 
 import { toUint8Array } from "../../common/method/transform.mjs";
+import { assertNonNull } from "../../common/util/typeGuard.mjs";
+import { toFs } from "../../ra.node/error/translate.mjs";
 import {
 	linuxWriteFlags
 } from "../../ra.node/fs/translate.mjs";
@@ -16,36 +18,56 @@ export * from "../../ra.node/fs/data.mjs";
 
 /** @param {import("../../leaf.full/index.d.mts").LeafReadFileOptions} options */
 export function readFileSync(path, options) {
-	return toUint8Array(NodeFs.readFileSync(path));
+	assertNonNull(path, "path");
+	try {
+		return toUint8Array(NodeFs.readFileSync(path));
+	} catch (err) {
+		throw(toFs("readfile", err));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafReadFileOptions} options */
 export function readTextFileSync(path, options) {
-	return NodeFs.readFileSync(path, {
-		"encoding": "utf-8"
-	});
+	assertNonNull(path, "path");
+	try {
+		return NodeFs.readFileSync(path, {
+			"encoding": "utf-8"
+		});
+	} catch (err) {
+		throw(toFs("readfile", err));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafWriteFileOptions} options */
 export function writeFileSync(path, data, options = {}) {
+	assertNonNull(path, "path");
 	if (data?.constructor !== Uint8Array) {
 		throw(new TypeError(`Data must be Uint8Array.`));
 	};
-	NodeFs.writeFileSync(path, data, {
-		"flush": true,
-		"mode": options.mode,
-		"flag": linuxWriteFlags(options)
-	});
+	try {
+		NodeFs.writeFileSync(path, data, {
+			"flush": true,
+			"mode": options.mode,
+			"flag": linuxWriteFlags(options)
+		});
+	} catch (err) {
+		throw(toFs("writefile", err));
+	};
 };
 /** @param {import("../../leaf.full/index.d.mts").LeafWriteFileOptions} options */
 export function writeTextFileSync(path, data, options = {}) {
+	assertNonNull(path, "path");
 	if (typeof data !== "string") {
 		throw(new TypeError(`Data must be string.`));
 	};
-	NodeFs.writeFileSync(path, data, {
-		"encoding": "utf-8",
-		"flush": true,
-		"mode": options.mode,
-		"flag": linuxWriteFlags(options)
-	});
+	try {
+		NodeFs.writeFileSync(path, data, {
+			"encoding": "utf-8",
+			"flush": true,
+			"mode": options.mode,
+			"flag": linuxWriteFlags(options)
+		});
+	} catch (err) {
+		throw(toFs("writefile", err));
+	};
 };

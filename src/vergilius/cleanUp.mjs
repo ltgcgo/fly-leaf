@@ -38,6 +38,7 @@ const RealFunction = globalThis.Function;
 const NodeProcess = globalThis.process;
 const NodeClassBuffer = globalThis.Buffer;
 const NodeClearImmediate = globalThis.clearImmediate;
+const NodeSetImmediate = globalThis.setImmediate;
 
 const CleanedNodeEnv = NodeProcess && self.Bun && {};
 const OverlaidNodeProcess = NodeProcess && self.Bun && _leaf_yield_(NodeProcess, {
@@ -229,6 +230,10 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 		debugMode && console.debug(`Vergilius loaded: Txiki.`);
 	} else if (thisTarget.Ant) {
 		debugMode && console.debug(`Vergilius loaded: Ant.`);
+		const gatedProcess = getRestrictedView(NodeProcess, [
+			"cwd" // Child process cwd option crash
+		], "process", false);
+		thisTarget.process = gatedProcess;
 	} else if (thisTarget.Bun) {
 		debugMode && console.debug(`Vergilius loaded: Bun.`);
 		// env.NODE_DEBUG: Why the hell are you using Fly Leaf if you want this?
@@ -251,6 +256,7 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 			default: {
 				debugMode && console.debug(`Vergilius loaded: Node.`);
 				setInternalOnlyProperty(thisTarget, "Buffer", NodeClassBuffer);
+				setInternalOnlyProperty(thisTarget, "setImmediate", NodeSetImmediate);
 				setInternalOnlyProperty(thisTarget, "clearImmediate", NodeClearImmediate);
 				thisTarget.global = getRestrictedView(thisTarget, [
 					"FinalizationRegistry"

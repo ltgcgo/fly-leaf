@@ -22,6 +22,7 @@ import { env } from "../../ra.node/env/index.mjs";
 import { deepUnwrap } from "../../vergilius/restrict.mjs";
 
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
+import { toCmd } from "../../ra.node/error/translate.mjs";
 const NodeChildProcess = await importNodeModule("node:child_process");
 const NodeFs = await importNodeModule("node:fs");
 const NodeProcess = await importNodeModule("node:process");
@@ -52,7 +53,7 @@ const internalWaitOutputSync = (command, args, translatedOptions) => {
 		result?.error &&
 		typeof result.error.signal === "undefined" &&
 		typeof result.error.killed === "undefined"
-	) throw(result.error);
+	) throw(toCmd("spawn", result.error));
 	return new LeafCommandOutput(
 		result?.status,
 		result?.signal,
@@ -130,7 +131,7 @@ export const LeafChildProcess = class LeafChildProcess {
 				try {
 					child.kill("SIGKILL");
 				} catch (err) {};
-				mixedReject(err);
+				mixedReject(toCmd("spawn", err));
 			};
 		});
 		child.once("spawn", () => {
@@ -162,7 +163,11 @@ export const LeafChildProcess = class LeafChildProcess {
 	/** @param {import("../../leaf.full/index.d.mts").LeafSystemSignal} signal */
 	kill(signal = "SIGTERM") {
 		if (allSystemSignals.has(signal) || typeof signal === "number") {
-			this.#child.kill(signal);
+			try {
+				this.#child.kill(signal);
+			} catch (err) {
+				throw(toCmd("kill", err));
+			};
 		} else {
 			throw(new TypeError(`Invalid signal: ${signal}`));
 		};
@@ -271,7 +276,7 @@ export const LeafCommand = class LeafCommand {
 						result.kill("SIGKILL");
 					} catch (err) {};
 					result.off("close", answer);
-					reject(err);
+					reject(toCmd("spawn", err));
 				};
 			});
 			result.on("close", answer);
@@ -302,7 +307,11 @@ export function kill(pid, signal = "SIGTERM") {
 				// Fallthrough
 			};
 			default: {
-				NodeProcess.kill(pid, signal);
+				try {
+					NodeProcess.kill(pid, signal);
+				} catch (err) {
+					throw(toCmd("kill", err));
+				};
 			};
 		};
 	} else {
@@ -369,7 +378,7 @@ export function spawnAndWait(command, optionOrArgs, options) {
 				try {
 					child.kill("SIGKILL");
 				} catch (err) {};
-				reject(err);
+				reject(toCmd("spawn", err));
 			};
 			resolve(new LeafCommandOutput(
 				child.exitCode,

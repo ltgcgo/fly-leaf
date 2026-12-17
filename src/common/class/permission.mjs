@@ -133,7 +133,7 @@ export class LeafPermissionsBaseline {
 	/** @param {import("../../leaf.full/index.d.mts").LeafPermDetails} details */
 	#assertNoNull(details){
 		if (!details) {
-			throw(new TypeError(`The provided value "undefined" is not a valid permission name.`)); // Actual text.
+			throw(new TypeError(`The provided value "undefined" is not a valid permission name`)); // Actual text.
 		};
 	};
 	/** @param {import("../../leaf.full/index.d.mts").LeafPermDetails} details */
@@ -171,7 +171,7 @@ export class LeafPermissionsBaseline {
 		if (hooks && typeof hooks[0] === "function") {
 			return hooks[0](details);
 		} else {
-			throw(new TypeError(`The provided value "${details.name}" is not a valid permission name`));
+			throw(new TypeError(`The provided value "${details.name}" is not a valid permission name.`));
 		};
 	};
 	/** @param {import("../../leaf.full/index.d.mts").LeafPermDetails} details */
@@ -189,7 +189,7 @@ export class LeafPermissionsBaseline {
 			};
 		};
 		if (failed) {
-			throw(new TypeError(`The provided value "${details.name}" is not a valid permission name`));
+			throw(new TypeError(`The provided value "${details.name}" is not a valid permission name.`));
 		};
 	};
 	/** @param {import("../../leaf.full/index.d.mts").LeafPermDetails} details */

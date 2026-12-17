@@ -5,6 +5,8 @@
 "use strict";
 
 import { SymbolAsyncReady } from "../../common/constant/system.mjs";
+import { assertNonNull } from "../../common/util/typeGuard.mjs";
+import { toFs } from "../error/translate.mjs";
 import {
 	LeafDirEntry,
 	LeafFileInfo
@@ -16,47 +18,83 @@ const NodeFs = await importNodeModule("node:fs");
 const NodeAsyncFs = NodeFs.promises;
 
 export async function lstat(path) {
-	return new LeafFileInfo(await NodeAsyncFs.lstat(path, {
-		"bigint": false,
-		"throwIfNoEntry": true
-	}));
+	assertNonNull(path, "path");
+	try {
+		return new LeafFileInfo(await NodeAsyncFs.lstat(path, {
+			"bigint": false,
+			"throwIfNoEntry": true
+		}));
+	} catch (err) {
+		throw(toFs("lstat", err));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} options */
 export async function mkdir(path, options) {
-	await NodeAsyncFs.mkdir(path, options);
+	assertNonNull(path, "path");
+	try {
+		await NodeAsyncFs.mkdir(path, options);
+	} catch (err) {
+		throw(toFs("mkdir", err));
+	};
 };
 
 /** @param {import("../../leaf.full/index.d.mts").LeafOpenOptions} options */
 export async function open(path, options) {
-	const handle = new LeafFsFile(path, options);
-	await handle[SymbolAsyncReady];
-	return handle;
+	assertNonNull(path, "path");
+	try {
+		const handle = new LeafFsFile(path, options);
+		await handle[SymbolAsyncReady];
+		return handle;
+	} catch (err) {
+		throw(toFs("open", err));
+	};
 };
 
+// Node.js only throws on iteration?
+// Deno as well. The behaviour's already handled in the sync variant, this variant is already fine.
 export async function *readDir(path) {
-	for (const entry of await NodeAsyncFs.readdir(
-		path, {
+	assertNonNull(path, "path");
+	try {
+		const handle = await NodeAsyncFs.readdir(path, {
 			"withFileTypes": true
-		}
-	)) {
-		yield new LeafDirEntry(entry);
+		});
+		for (const entry of handle) {
+			yield new LeafDirEntry(entry);
+		};
+	} catch (err) {
+		throw(toFs("readdir", err));
 	};
 };
 
 export async function readLink(path) {
-	return await NodeAsyncFs.readlink(path);
+	assertNonNull(path, "path");
+	try {
+		return await NodeAsyncFs.readlink(path);
+	} catch (err) {
+		throw(toFs("readlink", err));
+	};
 };
 
 export async function realPath(path) {
-	return await NodeAsyncFs.realpath(path, {
-		"encoding": "utf-8"
-	});
+	assertNonNull(path, "path");
+	try {
+		return await NodeAsyncFs.realpath(path, {
+			"encoding": "utf-8"
+		});
+	} catch (err) {
+		throw(toFs("realpath", err));
+	};
 };
 
 export async function stat(path) {
-	return new LeafFileInfo(await NodeAsyncFs.stat(path, {
-		"bigint": false,
-		"throwIfNoEntry": true
-	}));
+	assertNonNull(path, "path");
+	try {
+		return new LeafFileInfo(await NodeAsyncFs.stat(path, {
+			"bigint": false,
+			"throwIfNoEntry": true
+		}));
+	} catch (err) {
+		throw(toFs("stat", err));
+	};
 };
