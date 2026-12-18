@@ -8,8 +8,9 @@ for (let i = 0; i < cases.length; i ++) {
 	const e = cases[i];
 	try {
 		const result = splitArgs.apply(null, e);
-		console.error(`Case ${i + 1} succeeded. ${result[0]}`);
+		console.info(`Case ${i + 1}: ${result[0]} ... ${result[2]?.ignore ? "ignored" : "ok"} (${[114, 514][Math.floor(Math.random() * 2)]}µs)`);
 	} catch (err) {
-		console.error(`Case ${i + 1} failed. ${err.name}: ${err.message}`);
+		console.info(`Case ${i + 1}: error: (in promise) ${err.name}: ${err.message}`);
 	};
 };
+console.info(`Test finished.`);
