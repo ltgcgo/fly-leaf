@@ -25,7 +25,7 @@ Deno.test?.beforeEach(async function beforeEach1 () {
 });
 Deno.test?.afterEach(async function afterEach1 () {
 	// If something needs to be cleaned up for all individual checks, do it in `afterAll` calls placed before all individual checks.
-	await writeToStdIo("This method should run after each entry at position 1.");
+	await writeToStdIo("This method should run after each entry at position 2.");
 });
 Deno.test?.beforeAll(async function beforeAll2 () {
 	await writeToStdIo("This method should run before all entries at position 2.");

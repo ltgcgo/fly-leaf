@@ -2,7 +2,7 @@
 // Licensed under GNU LGPL v3.0+ license.
 
 import { cases } from "./regCases.mjs";
-import { splitArgs } from "../../src/common/method/validate.mjs";
+import { splitArgs } from "../../src/common/util/validate.mjs";
 
 for (let i = 0; i < cases.length; i ++) {
 	const e = cases[i];
