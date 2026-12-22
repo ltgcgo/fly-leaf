@@ -5,7 +5,7 @@
 
 > **Warning**
 >
-> - Import/preload via `./src/<entry>/index.mjs` instead of `./dist/<entry>.mjs` for now. The release artefacts are currently affected by [ESBuild issue #4662](https://github.com/evanw/esbuild/issues/4662).
+> - Import/preload via `./src/<entry>/index.mjs` from tagged Git instead of `./dist/<entry>.mjs` on JSR for now. The release artefacts are currently affected by [ESBuild issue #4662](https://github.com/evanw/esbuild/issues/4662).
 > - _Fly Leaf_ is alpha-quality software. It's currently still being developed as a component of _Octavia_, with all activities in the parent repository. It will become an independent project just like _Rochelle_ and _Seamstress_ once its completion reaches a certain milestone, most likely around 0.1.x.
 
 🦕 Continuing Deno's web-first APIs without requiring Deno.
@@ -116,6 +116,7 @@ Despite the documented support floor, unless your requirements state otherwise, 
 | Feature set | An | B | De | E | N | P | T |
 | ----------- | -- | - | -- | - | - | - | - |
 | Benchmark   | ×  | × | ×  | × | × | × | × |
+| Bundling    | ×  | × | #  | × | × | × | × |
 | Check       | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
 | Environment | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
 | Error       | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
@@ -124,10 +125,12 @@ Despite the documented support floor, unless your requirements state otherwise, 
 | File System | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
 | HTTP Server | ×  | × | ×  | × | × | × | × |
 | Networking  | ×  | × | ×  | × | × | × | × |
+| NoSQL KV    | ×  | × | #  | × | × | × | × |
 | Permission  | -  | - | ✓  | ✓ | - | - | × |
 | Standard IO | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
 | Subprocess  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
 | System Info | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
+| WebGPU      | ×  | × | #  | # | × | × | × |
 
 - [**Ant**](https://antjs.org/): Supported.
   - Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported.

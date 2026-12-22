@@ -27,7 +27,6 @@
 			"libs/libs",
 			"libs/**/*.d.mts",
 			"libs/**/LICENSE*",
-			"src/**/*",
 			"LICENSE",
 			"README.md"
 		]
