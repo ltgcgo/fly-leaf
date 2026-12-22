@@ -5,6 +5,8 @@
 import LeafGlobal from "./leaf.async.d.mts";
 import type * as LeafTypes from "./leaf.full.d.mts";
 
+export default LeafGlobal;
+
 declare global {
 	/** Only use it as a namespace, do not import this directly as this does not exist.
 	*
@@ -50,7 +52,6 @@ declare global {
 		export type OpenOptions = LeafTypes.OpenOptions;
 		export type ReadFileOptions = LeafTypes.ReadFileOptions;
 		export type SymlinkOptions = LeafTypes.SymlinkOptions;
-		export type WatchOptions = LeafTypes.WatchOptions;
 		export type WriteFileOptions = LeafTypes.WriteFileOptions;
 		// Web server.
 		export type HttpServer<T extends LeafTypes.LeafAddress = LeafTypes.LeafAddressIP> = LeafTypes.HttpServer<T>;
