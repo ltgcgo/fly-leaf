@@ -53,8 +53,10 @@ jobs:
         run: "sudo apt install wabt"
       - name: Restore file timestamps
         uses: chetan/git-restore-mtime-action@v2
-      - name: Build project files
+      - name: Build standalone files
         run: "./shx build"
+      - name: Build split-bundled files
+        run: "./shx liveBulk"
       #- name: Build Windows XP-compatible project files
         #run: "./shx babel"
       - name: Generate simple sitemap

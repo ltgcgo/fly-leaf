@@ -1,0 +1,39 @@
+body {
+	--page-accent: hsl(120deg, 50%, 40%);
+	font-family: "InterVariable", "Inter", "Source Sans", "Noto Sans", "Segoe UI", "Roboto", sans-serif;
+}
+
+nav.x-pagenav {
+	padding: 0 0.5rem;
+}
+nav.x-pagenav .level-item {
+	color: inherit;
+	font-size: 1.5rem;
+	height: 100%;
+	padding: 0.5rem 0.75rem;
+}
+nav .is-tab {
+	border-bottom: 0 solid var(--page-accent);
+}
+nav .is-tab:hover {
+	border-bottom: 0.1rem solid var(--page-accent);
+}
+nav .is-tab.is-active {
+	color: var(--page-accent);
+	border-bottom: 0.2rem solid var(--page-accent);
+}
+section.section > div.fixed-grid > div.grid {
+	row-gap: 1.5rem;
+}
+
+.logo-fly-leaf > div {
+	font-size: 1.8rem;
+	height: 3rem;
+	font-weight: 900;
+	font-family: 'Manrope';
+}
+@media (max-width: 768px) {
+	nav.x-pagenav .level-item {
+		font-size: 1rem;
+	}
+}

@@ -62,7 +62,7 @@ Deno.test(async function shouldPrint7 () {
 Deno.test(async function shouldPrint8 () {
 	console.info("Console should print at #8.");
 });
-Deno.test(async function printSession (e) {
+Deno.test(async function printSessionObject (e) {
 	console.info(e);
 });
 Deno.test({
