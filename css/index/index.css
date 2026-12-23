@@ -20,13 +20,15 @@ nav.x-pagenav .level-item {
 	padding: 0.5rem 0.75rem;
 }
 nav .is-tab {
-	border-bottom: 0 solid var(--page-accent);
+	border-top: 0.1rem solid transparent;
+	border-bottom: 0.1rem solid transparent;
 }
 nav .is-tab:hover {
 	border-bottom: 0.1rem solid var(--page-accent);
 }
 nav .is-tab.is-active {
 	color: var(--page-accent);
+	border-top: 0.2rem solid transparent;
 	border-bottom: 0.2rem solid var(--page-accent);
 }
 section.section > div.fixed-grid > div.grid {
