@@ -18,6 +18,11 @@
 </head>
 <body>
 	<!--Polak is cute. Deer are always horny.-->
+	<div class="content mb-0 py-5 has-text-centered has-text-black has-background-warning is-size-6">
+		<div class="container content is-fullhd">
+			<p>Fly Leaf is alpha-quality software. Compatibility problems are rare but expected. Please submit bug reports when discovered.</p>
+		</div>
+	</div>
 	<div class="container is-fullhd">
 		<nav class="level x-pagenav">
 			<div class="level-left">
@@ -33,41 +38,128 @@
 				<a class="level-item button is-success has-text-black" href="./get.htm">Obtain</a>
 			</div>
 		</nav>
+		<!--<section class="section is-medium background-host" id="section-welcome-backdrop">
+			<div class="background-cover bg-intro"></div>
+		</section>-->
 		<section class="section is-medium" id="section-welcome">
-			<div class="fixed-grid has-2-cols">
-				<div class="grid">
-					<div class="cell">
-					</div>
-					<div class="cell content is-size-5">
-						<h1 class="title">Unleash your<br/>JavaScript</h1>
-						<p>Portable Deno APIs for web-compliant ESMs. Use the web-first Deno APIs on your favourite runtimes.</p>
-						<p>Node.js conventions should never be <i>the</i> requirement. Get what you need for web-compliant ESMs, right here with Fly Leaf.</p>
-					</div>
+			<div class="grid">
+				<div class="cell hide-on-small-screen">
+				</div>
+				<div class="cell content is-size-4">
+					<h1 class="title">Unleash your<br/>JavaScript</h1>
+					<p>Portable Deno APIs for web-compliant ESMs. Use the web-first Deno APIs on your favourite runtimes.</p>
+					<p>Node.js conventions shouldn't be <i>the</i> requirement. Get what you need for web-compliant ESMs, right here with Fly Leaf.</p>
 				</div>
 			</div>
 			<hr/>
 			<nav class="level x-centre">
 				<div class="level-item buttons">
-					<a class="button is-link" href="./get.htm#fly-leaf">Get Fly Leaf</a>
-					<a class="button is-info" href="./get.htm#vergilius">Get Vergilius</a>
-					<a class="button is-warning" href="../belladonna/">Get Belladonna</a>
+					<a class="button is-link" id="button-get-fly-leaf" href="./get.htm#fly-leaf">Get Fly Leaf</a>
+					<a class="button is-info" id="button-get-vergilius" href="./get.htm#vergilius">Get Vergilius</a>
+					<a class="button is-warning" id="button-get-belladonna" href="../belladonna/">Get Belladonna</a>
 				</div>
 			</nav>
 		</section>
-		<!-- More sections below. -->
+	</div>
+	<div class="content mt-5 py-5 has-text-centered has-text-white has-background-black">
+		<h4 class="is-size-5 has-text-glued">Curious about Fly Leaf?</h4><br/>
+		<span class="is-size-6 has-text-glued">Scroll further down to learn</span>
+		<span class="is-size-6 has-text-glued">what problems Fly Leaf can address.</span>
+	</div>
+	<div class="container is-fullhd">
+		<section class="section" id="section-reason-0">
+			<div class="grid">
+				<div class="cell is-col-span-2 content is-size-5">
+					<h4>Environment support, simplified.</h4>
+					<p>Supporting a bunch of environments can be incredibly painful. By introducing Fly Leaf, you no longer need to address that yourself. The supported environment of your choosing offers the Deno APIs you need, down to the errors they may throw.</p>
+					<p>Keep write your projects for Deno. Even when not on Deno itself, it feels just like home.</p>
+				</div>
+				<div class="cell hide-on-small-screen"></div>
+			</div>
+		</section>
+		<section class="section" id="section-reason-1">
+			<div class="grid">
+				<div class="cell hide-on-small-screen"></div>
+				<div class="cell is-col-span-2 content is-size-5">
+					<h4>Vulnerable runtime, mitigated.</h4>
+					<p>With web-compliant ESMs with Deno APIs, no need to panic just yet. Quickly swap to any other runtime confirmed safe supported by Fly Leaf, mitigating discovered runtime exploits with minimised downtime.</p>
+					<p>No <a href="https://nodejs.org/en/blog/vulnerability/october-2026-security-releases" target="_blank">October 2026</a> ever again.</p>
+				</div>
+			</div>
+		</section>
+		<section class="section" id="section-reason-2">
+			<div class="grid">
+				<div class="cell is-col-span-2 content is-size-5">
+					<h4>No first-party executables of your favourite runtime on your system?</h4>
+					<p>No need to wait for native first-party release or third-party packaging, which can take quite a while.</p>
+					<p>As long as <a href="./compat.htm">any supported JS runtime</a> is available, you are good to go.</p>
+				</div>
+				<div class="cell hide-on-small-screen"></div>
+			</div>
+		</section>
+		<section class="section" id="section-reason-3">
+			<div class="grid">
+				<div class="cell hide-on-small-screen"></div>
+				<div class="cell is-col-span-2 content is-size-5">
+					<h4>Runtime abandoned altogether?</h4>
+					<p>Fly Leaf makes runtime swapping trivial. Even if your runtime vanishes altogether tomorrow, with web-compliant ESMs and Fly Leaf, there's no need to migrate codebases.</p>
+					<p>Grief is <a href="https://www.fimfiction.net/story/353594/grief-is-the-price-we-pay" target="_blank">not the price</a> we shall pay. <a href="https://deno.com/blog/cloudflare" target="_blank">Runtime sunsetting</a>, no thanks.</p>
+				</div>
+			</div>
+		</section>
+		<section class="section" id="section-reason-4">
+			<div class="grid">
+				<div class="cell is-col-span-2 content is-size-5">
+					<h4>Dislike Node.js contamination?</h4>
+					<p>We understand the pain when we are maintaining our own web-first projects. As such, Fly Leaf removes and prevents access to all Node.js-specific globals from non-internal sources when preloaded, causing projects assuming the presence of Node.js globals to fail loudly. Setting <code>VERGILIUS_ALLOW_NON_WEB</code> to <code>1</code> temporarily lifts the restriction.</p>
+					<p>By using runtimes with zero Node.js support like <a href="https://ende.sh" target="_blank">Ende</a> and <a href="https://txikijs.org" target="_blank">Txiki.js</a> alongside, you can be 100% sure your codebase is 100% clean of Node.js.</p>
+				</div>
+				<div class="cell hide-on-small-screen"></div>
+			</div>
+		</section>
+		<section class="section" id="section-reason-5">
+			<div class="grid">
+				<div class="cell hide-on-small-screen"></div>
+				<div class="cell is-col-span-2 content is-size-5">
+					<h4>Don't need platform APIs?</h4>
+					<p>We got you covered. When preloading Fly Leaf, Fly Leaf executes Vergilius, the component that makes the resulting runtime relatively more web-compliant and prevents Node.js globals from being available.</p>
+					<p>Vergilius is available standalone for exactly this use case, giving your code a test drive before hitting environments like the browser.</p>
+				</div>
+			</div>
+		</section>
+	</div>
+	<section class="section py-5 mb-5 has-text-centered has-text-white has-background-black" id="section-conclude">
+		<div class="container is-max-desktop">
+			<div class="content">
+				<h4 class="is-size-4 has-text-glued">Still not convinced?</h4><br/>
+				<p class="is-size-5">Check out how Octavia, our sequenced music toolchain, <a href="https://github.com/ltgcgo/octavia/actions/workflows/validateRt.yml" target="_blank">runs its multi-runtime validation suite</a>.</p>
+			</div>
+		</div>
+	</section>
+	<div class="container is-fullhd">
+		<nav class="level">
+			<div class="level-item is-size-5 content">
+				<blockquote>
+					<p>I JUST WANT MY DINOSAUR BACK.<br/>You cannot just <a href="https://deno.com/blog/cloudflare"><code>Deno.exit(0)</code> an entire runtime</a>.</p>
+					<p class="is-size-6 has-text-right">— <a href="https://blog.webb.page/WM-105">P. Webb</a>, creator of <a href="https://ende.sh">Ende</a>.</p>
+				</blockquote>
+			</div>
+		</nav>
 		<footer class="footer px-5 py-4">
 			<div class="container is-max-desktop">
 				<div class="content">
 					<p>Fly Leaf currently powers various Lightingale projects including <a href="../octavia/">Octavia</a>, one of the most powerful sequenced music toolchain out there. It is the direct descendant of WingBlade, which served the Painted Palette project. Developed with ❤️ to JS and Deno, as well as hate to vendor lock-in by the pony team.</p>
 					<p>Page design by Lumière Élevé, laid out with <a href="https://bulma.io" target="_blank">Bulma</a>. <a href="https://equestripedia.org/wiki/Spike_%28Friendship_is_Magic%29" target="_blank">Spark</a>, <a href="https://equestripedia.org/wiki/Thorax" target="_blank">Thornton</a>. <a href="https://www.fimfiction.net/story/353594/14/grief-is-the-price-we-pay/fly-leaf" target="_blank">Fly Leaf</a>, <a href="https://www.fimfiction.net/story/353594/62/grief-is-the-price-we-pay/vergilius" target="_blank">Vergilius</a>.</p>
 				</div>
+				<hr/>
 				<div class="content has-text-centered">
 					<p>2022-2026 © Lightingale Octavia authors</p>
 					<p>2023 © Lightingale WingBlade authors</p>
 					<p>2026-2026 © Lumière Élevé, Lightingale Community</p>
-					<p>Fly Leaf is licensed under GNU LGPL v3.0+ License.</p>
+					<p>Fly Leaf is licensed under the GNU LGPL v3.0+ License.</p>
 				</div>
 			</div>
 		</footer>
 	</div>
+	<script defer src="./js/index.js"></script>
 </body>

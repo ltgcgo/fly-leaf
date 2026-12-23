@@ -1,10 +1,17 @@
 body {
 	--page-accent: hsl(120deg, 50%, 40%);
 	font-family: "InterVariable", "Inter", "Source Sans", "Noto Sans", "Segoe UI", "Roboto", sans-serif;
+	font-size: 16px;
 }
 
 nav.x-pagenav {
+	z-index: 32767;
+	background: var(--bulma-body-background-color);
 	padding: 0 0.5rem;
+	/*position: fixed;
+	max-width: 1344px;
+	width: 100%;
+	top: 0;*/
 }
 nav.x-pagenav .level-item {
 	color: inherit;
@@ -26,13 +33,54 @@ section.section > div.fixed-grid > div.grid {
 	row-gap: 1.5rem;
 }
 
+/*.section[id^="section-welcome"] {
+	height: 100vh;
+}*/
+
+.section-screen {
+	width: 100%;
+	height: 100%;
+}
+.background-host {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+}
+.background-host > .background-cover {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0.4;
+	z-index: -127;
+	background-position: center center;
+	background-size: cover;
+}
+.has-text-glued {
+	display: inline-block;
+}
 .logo-fly-leaf > div {
 	font-size: 1.8rem;
 	height: 3rem;
 	font-weight: 900;
 	font-family: 'Manrope';
 }
+
+@media (prefers-color-scheme: dark) {
+	.bg-intro {
+		background-image: url('https://derpicdn.net/img/view/2026/10/31/3923733.jpg');
+	}
+}
+
 @media (max-width: 768px) {
+	.hide-on-small-screen {
+		display: none;
+	}
+
+	nav.x-pagenav {
+		position: unset;
+	}
 	nav.x-pagenav .level-item {
 		font-size: 1rem;
 	}
