@@ -111,26 +111,26 @@ Despite the documented support floor, unless your requirements state otherwise, 
 | ✓ | ✓ | Ende | `Ende` | `V8` | 20261014+ |
 | ✓ | ✓ | Node.js | `Node` | `V8` | 22.21+, 24.2+ |
 | ✓ | ✓ | Porffor | `Porffor` | `Porffor` | alpha 21+ |
-| × | ✓ | Txiki.js | `Txiki` | `QuickJS` | 26.3.0+ |
+| ✕ | ✓ | Txiki.js | `Txiki` | `QuickJS` | 26.3.0+ |
 
 | Feature set | An | B | De | E | N | P | T |
 | ----------- | -- | - | -- | - | - | - | - |
-| Benchmark   | ×  | × | ×  | × | × | × | × |
-| Bundling    | ×  | × | #  | × | × | × | × |
-| Check       | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
-| Environment | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
-| Error       | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
-| Fetch Extra | ×  | × | #  | # | × | × | × |
-| FFI         | ×  | × | ×  | × | × | × | × |
-| File System | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
-| HTTP Server | ×  | × | ×  | × | × | × | × |
-| Networking  | ×  | × | ×  | × | × | × | × |
-| NoSQL KV    | ×  | × | #  | × | × | × | × |
-| Permission  | -  | - | ✓  | ✓ | - | - | × |
-| Standard IO | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
-| Subprocess  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
-| System Info | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | × |
-| WebGPU      | ×  | × | #  | # | × | × | × |
+| Benchmark   | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| Bundling    | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
+| Check       | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Environment | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Error Types | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Fetch Extra | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
+| FFI         | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| File System | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| HTTP Server | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| Networking  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| NoSQL KV    | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
+| Permission  | -  | - | ✓  | ✓ | - | - | ✕ |
+| Standard IO | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Subprocess  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| System Info | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| WebGPU      | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
 
 - [**Ant**](https://antjs.org/): Supported.
   - Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported.
@@ -163,7 +163,7 @@ As a side effect of offering Deno APIs on runtimes without them, _Fly Leaf_ also
 | ✓ | ✓ | Ende | 20261014+ | N/A |
 | ✓ | ✓ | Node.js | 22.18+, 24.2+ | 22.21+, 24.0+ |
 | ✓ | ✓ | Porffor | alpha 20+ | ? |
-| × | ✓ | Txiki.js | ? | ? |
+| ✕ | ✓ | Txiki.js | ? | ? |
 
 - IMM: `import.meta.main`
 - UEP: `NODE_USE_ENV_PROXY`-->
@@ -185,7 +185,7 @@ As a side effect of offering Deno APIs on runtimes without them, _Fly Leaf_ also
   - Unsupported `deno.json` fields include `dependencies`, `nodeModulesDir` and `preferPackageJson`. `package.json` is ignored entirely.
   - Supported target schemes include file paths, HTTPS imports and `jsr:`.
   - Sources and targets beginning with `node:` and `npm:` are explicitly not supported.
-- Testing and benchmarking: Whenever an environment lacks native validator and benchmark runners, Fly Leaf will supply its own fallback version. Setting `LEAF_BASIC_VALIDATOR` to `1` forces such fallbacks regardless of runtime availability.
+- Testing and benchmarking: Fly Leaf supplies its own fallback validators on all runtimes. Setting `LEAF_NATIVE_VALIDATOR` to `1` causes Fly Leaf to prefer runtime-native implementations over the global fallback, which ironically may not be as feature rich as the fallback.
 - Tracing: For certain operations and APIs, Fly Leaf (or Vergilius) offers traces printed in the standard output. Setting `VERGILIUS_PRINT_TRACE` to `0` or leaving it unset to disable it, or to `1` (`light`), `2` (`medium`), `3` (`deep`) and `4` (`insane`) to enable various levels of verbosity.
 
 #### Deno deprecated
