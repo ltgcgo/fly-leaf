@@ -32,8 +32,12 @@ export default async function loadGlobal(LeafInstance) {
 		if (typeof denoGlobals.run !== "function") {
 			denoGlobals.run = Leaf.run;
 		};
+		denoGlobals.settings = Leaf.settings;
 		denoGlobals.bench = Leaf.bench ?? denoGlobals.bench;
 		denoGlobals.test = Leaf.test ?? denoGlobals.test;
+		try {
+			Object.defineProperty(denoGlobals, "mainModule", Object.getOwnPropertyDescriptor(Leaf, "mainModule"));
+		} catch (err) {};
 	} else {
 		self.Deno = Leaf;
 	};
