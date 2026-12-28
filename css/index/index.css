@@ -2,7 +2,7 @@ body {
 	--page-accent: hsl(120deg, 50%, 40%);
 	--page-accent-bright: hsl(120deg, 100%, 70%);
 	--page-accent-dark: hsl(120deg, 100%, 30%);
-	font-family: "InterVariable", "Inter", "Source Sans", "Noto Sans", "Segoe UI", "Roboto", sans-serif;
+	font-family: "Inter", "InterVariable", "Source Sans", "Noto Sans", "Segoe UI", "Roboto", sans-serif;
 	font-size: 16px;
 }
 code {
