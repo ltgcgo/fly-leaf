@@ -11,25 +11,30 @@ if [ "${PREFER_RUNTIME}" == "" ]; then
 		export selectedRuntime="ant"
 	elif [ "$(command -v node 2>/dev/null)" != "" ]; then
 		export selectedRuntime="node"
+	elif [ "$(command -v tjs 2>/dev/null)" != "" ]; then
+		export selectedRuntime="tjs"
 	fi
 else
 	export selectedRuntime="${PREFER_RUNTIME}"
 fi
 case "$selectedRuntime" in
 	"ant")
-		ant --preload "./src/loader/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
+		ant --preload "./src/loadAsync/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	"bun")
-		bun --preload "./src/loader/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
+		bun --preload "./src/loadAsync/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	"deno")
-		deno run --preload "./src/loader/index.mjs" --allow-env --allow-net --allow-read --allow-write --allow-run "./deno/artifact/esbuild.js" ${args[@]}
+		deno run --preload "./src/loadAsync/index.mjs" --allow-env --allow-net --allow-read --allow-write --allow-run "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	"ende")
-		ende run --preload "./src/loader/index.mjs" --allow-env --allow-net --allow-read --allow-write --allow-run "./deno/artifact/esbuild.js" ${args[@]}
+		ende run --preload "./src/loadAsync/index.mjs" --allow-env --allow-net --allow-read --allow-write --allow-run "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	"node")
-		node --import "./src/loader/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
+		node --import "./src/loadAsync/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
+		;;
+	"tjs")
+		tjs run --preload "./src/loadAsync/index.mjs" "./deno/artifact/esbuild.js" ${args[@]}
 		;;
 	*)
 		echo "No supported JS runtime is found."
