@@ -12,7 +12,7 @@
 
 This is a best-effort compatibility layer making the global Deno APIs available on multiple runtimes, as well as enforcing a subset of commonly expected web conventions (W3C, WHATWG, WinterTC) onto runtimes that may not conform to such. As the successor of _WingBlade_, even if Deno and all of its successors vanish, this library can make Deno's legacy far outliving originals. _Fly Leaf_ also makes runtime switching trivial, especially when waiting for security exploits to be patched on the primary runtime.
 
-_Fly Leaf_ makes all runtimes report as `Deno 2.9.9`, which is the current compatibility target. If relevant runtime features are provided, unstable Deno features will also be provided without a need for the `--unstable` flag, as that approach isn't feasible on alternative runtimes at all. API documentation available on [JSR](https://jsr.io/@ltgc/fly-leaf/doc).
+_Fly Leaf_ makes all runtimes report as `Deno 2.9.10`, which is the current compatibility target. If relevant runtime features are provided, unstable Deno features will also be provided without a need for the `--unstable` flag, as that approach isn't feasible on alternative runtimes at all. API documentation available on [JSR](https://jsr.io/@ltgc/fly-leaf/doc).
 
 Like the project and want to support it? Learn how in the parent project Octavia ([Codeberg](https://codeberg.org/ltgc/octavia/), [GitHub](https://github.com/ltgcgo/octavia/))!
 
@@ -105,7 +105,7 @@ Despite the documented support floor, unless your requirements state otherwise, 
 
 | S | A | Runtime | `backend` | `engine` | Support floor |
 | - | - | ------- | --------- | -------- | ------------- |
-| ✓ | ✓ | Ant | `Ant` | `Ant Silver` | 17.2+ |
+| ✓ | ✓ | Ant | `Ant` | `Ant Silver` | 18.0+ |
 | ✓ | ✓ | Bun | `Bun` | `JavaScriptCore` | 1.0+ |
 | ✓ | ✓ | Deno | `Deno` | `V8` | 1.35+ |
 | ✓ | ✓ | Ende | `Ende` | `V8` | 20261014+ |
@@ -113,36 +113,44 @@ Despite the documented support floor, unless your requirements state otherwise, 
 | ✓ | ✓ | Porffor | `Porffor` | `Porffor` | alpha 21+ |
 | ✕ | ✓ | Txiki.js | `Txiki` | `QuickJS` | 26.3.0+ |
 
-| Feature set | An | B | De | E | N | P | T |
-| ----------- | -- | - | -- | - | - | - | - |
-| Benchmark   | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
-| Bundling    | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
-| Check       | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| Environment | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| Error Types | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| Fetch Extra | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
-| FFI         | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
-| File System | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| HTTP Server | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
-| Networking  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
-| NoSQL KV    | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
-| Permission  | -  | - | ✓  | ✓ | - | - | ✕ |
-| Standard IO | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| Subprocess  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| System Info | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
-| WebGPU      | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
+| Feature set | Am | An | B | De | E | N | P | T |
+| ----------- | -- | -- | - | -- | - | - | - | - |
+| Benchmark   | ✕  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| Bundling    | ✕  | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
+| Check       | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✓ |
+| Environment | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✓ |
+| Error Mimic | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Error Types | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✓ |
+| Fetch Extra | ✕  | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
+| FFI         | ✕  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| File System | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| HTTP Server | ✕  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| Networking  | ✕  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
+| NoSQL KV    | ✕  | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
+| Permission  | ✕  | -  | - | ✓  | ✓ | - | - | - |
+| Standard IO | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Subprocess  | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| System Info | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | - |
+| WebGPU      | ✕  | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
 
 - [**Ant**](https://antjs.org/): Supported.
-  - Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported.
+  - Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported
+  - Non-whitelisted `node:*`, `npm:*` and `^[A-Za-z\d]+$` imports are blocked entirely.
+  - Certain optional packages for Node.js like `npm:ws` are not needed.
 - [**Bun**](https://bun.sh/): Supported.
+  - Certain optional packages for Node.js like `npm:ws` are not needed.
 - [**Deno**](https://deno.land/): Supported.
 - [**Ende**](https://ende.sh/): Supported.
   - `Deno.version.deno` set to the Deno version targeted by _Fly Leaf_.
-- [**Node.js**](https://nodejs.org): Supported.
+- [**Node.js**](https://nodejs.org): Supported
+  - Non-whitelisted `node:*`, `npm:*` and `^[A-Za-z\d]+$` imports are blocked entirely.
+  - WebSocket upgrading require the [`npm:ws`](https://npmjs.com/package/ws) package to be installed.
 - [**Porffor**](https://porffor.dev/): Supported.
   - Not recommended for validation due to upfront AoT costs. Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported.
+  - WebSocket upgrading require the [`npm:ws`](https://npmjs.com/package/ws) package to be installed.
 - [**Txiki.js**](https://txikijs.org/): Async-only, WIP. Linux builds [available here](https://github.com/ltgcgo/build-service-bin/releases/tag/build-txiki), currently without FFI support.
   - Fly Leaf uses its own universal fallback for tests and benchmarks, as `tjs test` isn't an actual validation suite runner.
+  - Txiki does not have either synchronous process execution or native memory-related information exposure. All related fields are thus 0 until supported.
 - [Andromeda](https://tryandromeda.dev/): Postponed. Blocked by a lack of stablised runtime-native APIs.
 - [LLRT](https://github.com/awslabs/llrt): Postponed. Requires additional shims.
 - Generic browser: Async-only, postponed. Blocked by various fundamentally missing APIs, subject to runtime feature availability.
@@ -180,7 +188,7 @@ As a side effect of offering Deno APIs on runtimes without them, _Fly Leaf_ also
 
 ### Additional features
 #### Common baseline
-- [`deno.json`](https://docs.deno.com/runtime/reference/deno_json/#dependencies) to [import maps](https://docs.deno.com/runtime/fundamentals/modules/): If provided, runtimes with [import map](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap#import_map_json_representation) support (namely Andromeda, Deno, Ende, Txiki) can invoke a pre-processing step generating `leafImportMaps.json` first, which transpiles the import mapping and JSR sections into a standard import map. If ESBuild is selectively integrated, this pre-processing step should also populate the `./cache/libs` folder, where cached local copies of all remote references in the import maps are stored.
+- [`deno.json`](https://docs.deno.com/runtime/reference/deno_json/#dependencies) to [import maps](https://docs.deno.com/runtime/fundamentals/modules/): If provided, runtimes with [import map](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap#import_map_json_representation) support (namely Andromeda, Deno, Ende, Txiki) can invoke a pre-processing step generating `bellMaps.json` first, which transpiles the import mapping and JSR sections into a standard import map. If ESBuild is selectively integrated, this pre-processing step should also populate the `./cache/libs` folder, where cached local copies of all remote references in the import maps are stored.
   - Supported `deno.json` fields include `imports` and `scopes`.
   - Unsupported `deno.json` fields include `dependencies`, `nodeModulesDir` and `preferPackageJson`. `package.json` is ignored entirely.
   - Supported target schemes include file paths, HTTPS imports and `jsr:`.

@@ -8,25 +8,20 @@ import { getTranslatedDefault } from "../../common/method/process.mjs";
 import { env } from "../../ra.node/env/env.mjs";
 import { cwd } from "../../ra.node/env/index.mjs";
 import { importNodeModule } from "../../ra.node/env/importer.mjs";
-import { build } from "../buildInfo.mjs";
+import { build } from "../base/buildInfo.mjs";
 import { LeafMissing, LeafPermDenied } from "../../common/class/error.mjs";
 import { IsPathAbsolute } from "../../common/class/matchers.mjs";
 
 const NodeFs = await importNodeModule("node:fs");
 const NodePath = await importNodeModule("node:path");
 
-/** @type {Map<import("../../leaf.full/index.d.mts").LeafStdIoMode, "pipe"|"inherit"|"ignore">} */
+/** @type {Map<import("../../leaf.full/index.d.mts").LeafStdIoMode, import("../../leaf.full/index.d.mts").NodeStdIoMode>} */
 export const stdioModeMap = new Map();
 stdioModeMap.set("inherit", "inherit");
 stdioModeMap.set("null", "ignore");
 stdioModeMap.set("piped", "pipe");
 
 export const stdioDefault = getTranslatedDefault(stdioModeMap);
-
-export const outputIsPiped = (value) => {
-	if (value == null || value == "piped") return true;
-	return false;
-};
 
 /** @satisfies {Record<import("../../leaf.full/index.d.mts").NodeStdIoMode, import("../../leaf.full/index.d.mts").LeafStdIoMode>} */
 export const LeafFromNodeIoMode = {

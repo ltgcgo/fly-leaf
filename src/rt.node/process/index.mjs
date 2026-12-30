@@ -15,8 +15,9 @@ import {
 } from "../../common/class/process.mjs";
 import { toExtendedReadable, toUint8Array } from "../../common/method/transform.mjs";
 import { fileUrlToPath } from "../../common/method/normaliser.mjs";
+import { outputIsPiped, refusePipedStdIn, splitSpawnArgs } from "../../common/method/process.mjs";
 import { fromDenoModern } from "./translate.mjs";
-import { assertCommandSync, outputIsPiped } from "./common.mjs";
+import { assertCommandSync } from "./common.mjs";
 
 import { env } from "../../ra.node/env/index.mjs";
 import { deepUnwrap } from "../../vergilius/restrict.mjs";
@@ -41,11 +42,6 @@ const toTranslatedOptions = (options, isOutput) => {
 		_leaf_copyTo_(translatedOptions.env, env.toObject());
 	};
 	return translatedOptions;
-};
-const refusePipedStdIn = (options) => {
-	if (options?.stdin === "piped") {
-		throw(new TypeError("Piped stdin is not supported for this function, use 'Deno.Command.spawn()' instead"));
-	};
 };
 const internalWaitOutputSync = (command, args, translatedOptions) => {
 	const result = NodeChildProcess.spawnSync(fileUrlToPath(command), deepUnwrap(args), translatedOptions);
@@ -304,7 +300,7 @@ export function kill(pid, signal = "SIGTERM") {
 			case "cygwin":
 			case "win32": {
 				if (pid < 0) throw(new TypeError("Invalid pid"));
-				// Fallthrough
+				// Fallthrough.
 			};
 			default: {
 				try {
@@ -320,53 +316,26 @@ export function kill(pid, signal = "SIGTERM") {
 };
 
 /** @param {string|URL} command
-* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} options */
-export function spawn(command, optionOrArgs, options) {
-	/** @type {string[]?} */
-	let args;
-	if (optionOrArgs instanceof Array) {
-		args = optionOrArgs;
-		options = options ?? {};
-	} else if (options == null) {
-		options = optionOrArgs ?? {};
-		optionOrArgs = undefined;
-		args = options.args;
-	};
+* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} arg2 */
+export function spawn(command, optionOrArgs, arg2) {
+	const [args, options] = splitSpawnArgs(optionOrArgs, arg2);
 	assertCommandSync(fileUrlToPath(command), options?.cwd);
 	return new LeafChildProcess(command, args, options);
 };
 /** @param {string|URL} command
-* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} options */
-export async function leafSpawn(command, optionOrArgs, options) {
-	/** @type {string[]?} */
-	let args;
-	if (optionOrArgs instanceof Array) {
-		args = optionOrArgs;
-		options = options ?? {};
-	} else if (options == null) {
-		options = optionOrArgs ?? {};
-		optionOrArgs = undefined;
-		args = options.args;
-	};
+* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} arg2 */
+export async function leafSpawn(command, optionOrArgs, arg2) {
+	const [args, options] = splitSpawnArgs(optionOrArgs, arg2);
 	const child = new LeafChildProcess(command, args, options);
 	await child[SymbolMixedAsyncParadigmResult];
 	return child;
 };
 
 /** @param {string|URL} command
-* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} options
+* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} arg2
 * @returns {Promise<import("../../leaf.full/index.d.mts").LeafCommandOutput>} */
-export function spawnAndWait(command, optionOrArgs, options) {
-	/** @type {string[]?} */
-	let args;
-	if (optionOrArgs instanceof Array) {
-		args = optionOrArgs ?? [];
-		options = options ?? {};
-	} else if (options == null) {
-		options = optionOrArgs ?? {};
-		optionOrArgs = undefined;
-		args = options.args ?? [];
-	};
+export function spawnAndWait(command, optionOrArgs, arg2) {
+	const [args, options] = splitSpawnArgs(optionOrArgs, arg2);
 	refusePipedStdIn(options);
 	return new Promise((resolve, reject) => {
 		const child = NodeChildProcess.execFile(fileUrlToPath(command), deepUnwrap(args), toTranslatedOptions(options, true), (err, stdout, stderr) => {
@@ -407,18 +376,9 @@ export function spawnAndWait(command, optionOrArgs, options) {
 };
 
 /** @param {string|URL} command
-* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} options */
-export function spawnAndWaitSync(command, optionOrArgs, options) {
-	/** @type {string[]?} */
-	let args;
-	if (optionOrArgs instanceof Array) {
-		args = optionOrArgs ?? [];
-		options = options ?? {};
-	} else if (options == null) {
-		options = optionOrArgs ?? {};
-		optionOrArgs = undefined;
-		args = options.args ?? [];
-	};
+* @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} arg2 */
+export function spawnAndWaitSync(command, optionOrArgs, arg2) {
+	const [args, options] = splitSpawnArgs(optionOrArgs, arg2);
 	refusePipedStdIn(options);
 	return internalWaitOutputSync(
 		command, args,

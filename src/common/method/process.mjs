@@ -21,3 +21,31 @@ export function getTranslatedDefault(map) {
 		"stderr": piped
 	}];
 };
+
+/** @param {import("../../leaf.full/index.d.mts").LeafStdIoMode?} value */
+export const outputIsPiped = function (value) {
+	if (value == null || value === "piped") return true;
+	return false;
+};
+
+/** @param {import("../../leaf.async/index.d.mts").LeafCommandOptions} options */
+export const refusePipedStdIn = (options) => {
+	if (options?.stdin === "piped") {
+		throw(new TypeError("Piped stdin is not supported for this function, use 'Deno.Command.spawn()' instead"));
+	};
+};
+
+/** @param {import("../../leaf.async/index.d.mts").LeafCommandOptions} arg1
+* @returns {[string[]?, import("../../leaf.async/index.d.mts").LeafCommandOptions]} */
+export const splitSpawnArgs = function (optionOrArgs, arg1) {
+	/** @type {string[]?} */
+	let args, options;
+	if (optionOrArgs instanceof Array) {
+		args = optionOrArgs ?? [];
+		options = arg1 ?? {};
+	} else if (options == null) {
+		options = optionOrArgs ?? {};
+		args = options.args ?? [];
+	};
+	return [args, options];
+};

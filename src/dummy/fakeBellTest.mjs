@@ -26,6 +26,7 @@ await (async function main() {
 	LeafInstance._bell_setMainUrl_(`file://${pathUrlObject.pathname}`);
 	//console.debug(pathUrlObject.pathname);
 	//console.debug(LeafInstance.mainModule);
+	LeafInstance._bell_applyImportMap_?.({});
 	LeafInstance._bell_setState_(true);
 	await import(pathUrlObject.pathname);
 	await LeafInstance._bell_life_tlaEnd_({

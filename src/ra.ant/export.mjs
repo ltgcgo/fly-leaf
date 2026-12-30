@@ -5,8 +5,8 @@
 "use strict";
 
 export * from "../common/constant/index.mjs";
-export * from "./version.mjs";
-export * from "./buildInfo.mjs";
+export * from "./base/version.mjs";
+export * from "./base/buildInfo.mjs";
 
 import LeafErrorsObject from "../common/class/error.mjs"
 export const errors = LeafErrorsObject;
@@ -18,3 +18,4 @@ export * from "../ra.node/fs/index.mjs";
 export * from "../ra.node/process/index.mjs";
 
 export * as _leaf_overlay_ from "./overlay/index.mjs";
+export { overlays as _bell_overlay_ } from "../rt.node/bell/index.mjs";

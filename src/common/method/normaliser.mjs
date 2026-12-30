@@ -5,8 +5,14 @@
 "use strict";
 
 /** @param {string|URL} path  */
-export function fileUrlToPath(path) {
-	if (typeof path === "string") return path;
+export function fileUrlToPath(path, stripUrlScheme) {
+	if (typeof path === "string") {
+		if (stripUrlScheme && path.toLowerCase().substring(0, 7) === "file://") {
+			return path.substring(7);
+		} else {
+			return path;
+		};
+	};
 	if (path.constructor !== URL) {
 		throw(new TypeError(`Argument must be either a string or a URL object.`));
 	};
