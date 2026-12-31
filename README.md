@@ -17,6 +17,8 @@ _Fly Leaf_ makes all runtimes report as `Deno 2.9.10`, which is the current comp
 
 Like the project and want to support it? Learn how in the parent project Octavia ([Codeberg](https://codeberg.org/ltgc/octavia/), [GitHub](https://github.com/ltgcgo/octavia/))!
 
+Fly Leaf has source code distributed on [Codeberg](https://codeberg.org/ltgc/fly-leaf), [CodeFloe](https://codefloe.com/ltgcgo/fly-leaf), [GitGud](https://gitgud.io/ltgcgo/fly-leaf), [GitHub](https://github.com/ltgcgo/fly-leaf), and [TheseHorsiesCode](https://code.thishorsie.rocks/ltgcgo/fly-leaf). JS packages are available on [Ants.land](https://ants.land/@ltgc/fly-leaf), [Codeberg](https://codeberg.org/ltgc/-/packages/npm/@ltgc%2Ffly-leaf/), [CodeFloe](https://codefloe.com/ltgcgo/-/packages/npm/@ltgcgo%2Ffly-leaf/), [GitHub](https://github.com/ltgcgo/fly-leaf/pkgs/npm/fly-leaf), [JSR](https://jsr.io/@ltgc/fly-leaf), [NPMJS](https://www.npmjs.com/package/@ltgc/fly-leaf), and [TheseHorsiesCode](https://code.thishorsie.rocks/ltgcgo/-/packages/npm/@ltgcgo%2Ffly-leaf/).
+
 Looking for runtime container images without Fly Leaf bundled? Check out Stratus ([Docker Hub](https://hub.docker.com/r/ltgc/stratus), [GitHub Packages](https://github.com/orgs/ltgcgo/packages/container/package/stratus), [Codeberg Packages](https://codeberg.org/ltgc/-/packages/container/stratus), [Codeberg](https://codeberg.org/ltgc/stratus), [GitHub](https://github.com/ltgcgo/stratus))!
 
 ## Quick Start
