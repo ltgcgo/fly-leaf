@@ -120,7 +120,7 @@ Despite the documented support floor, unless your requirements state otherwise, 
 | Bundling    | ✕  | ✕  | ✕ | #  | ✕ | ✕ | ✕ | ✕ |
 | Check       | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✓ |
 | Environment | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✓ |
-| Error Mimic | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✕ |
+| Error Mimic | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✓ |
 | Error Types | ✕  | ✓  | ✓ | ✓  | ✓ | ✓ | ✓ | ✓ |
 | Fetch Extra | ✕  | ✕  | ✕ | #  | # | ✕ | ✕ | ✕ |
 | FFI         | ✕  | ✕  | ✕ | ✕  | ✕ | ✕ | ✕ | ✕ |
