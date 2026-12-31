@@ -9,16 +9,18 @@ import { importNodeModule } from "../../ra.node/env/importer.mjs";
 const NodeModule = await importNodeModule("node:module");
 const NodeProcess = await importNodeModule("node:process");
 
+const exemptPaths = /\/node_modules\/ws\/lib\/[\w\d_\-]+\.[cm]?js$/m;
+
 /** @type {import("../../leaf.async/index.d.mts").LeafImportMap|undefined} */
 let importMapObj = {};
 
 await (async () => {
 	if (!NodeModule) {
-		console.error("Custom module resolution is not available.");
+		console.error("Custom module resolution is not available. Skipping hook registration.");
 		return;
 	};
 	if (typeof NodeModule.registerHooks !== "function") {
-		console.error("Resolution hooks are not available.");
+		console.error("Resolution hooks are not available. Skipping hook registration.");
 		return;
 	};
 	// https://nodejs.org/docs/latest-v24.x/api/module.html#synchronous-resolvespecifier-context-nextresolve
@@ -26,50 +28,30 @@ await (async () => {
 		"resolve": (specifier, environment, fallback) => {
 			//console.info(specifier);
 			const result = resolveSpecifier(importMapObj, specifier);
-			// The rejection mechanism needs to work without Belladonna as well.
+			// The rejection mechanism needs to work without Belladonna as well. Fly Leaf should always use the `node:*` import scheme instead of bare imports.
 			switch (specifier) {
-				case "node:buffer":
-				case "buffer":
+				//case "node:buffer":
 				case "node:child_process":
-				case "child_process":
-				case "node:crypto":
-				case "crypto":
-				case "node:events":
-				case "events":
+				//case "node:crypto":
+				//case "node:events":
 				case "node:fs":
-				case "fs":
 				case "node:http":
-				case "http":
 				case "node:http2":
-				case "http2":
 				case "node:https":
-				case "https":
 				case "node:module":
-				case "module":
 				case "node:net":
-				case "net":
 				case "node:os":
-				case "os":
 				case "node:path":
-				case "path":
 				case "node:process":
-				case "process":
 				case "node:querystring":
-				case "querystring":
 				case "node:stream":
-				case "stream":
 				case "node:timers":
-				case "timers":
 				case "node:tls":
-				case "tls":
 				case "node:tty":
-				case "tty":
 				case "node:url":
-				case "url":
 				case "node:util":
-				case "util":
-				case "node:zlib":
-				case "zlib": {
+				//case "node:zlib":
+				{
 					break;
 				};
 				case "npm:ws":
@@ -81,15 +63,20 @@ await (async () => {
 				};
 				default: {
 					if (
-						!(NodeProcess.env["VERGILIUS_ALLOW_NON_WEB"]?.length > 0) &&
-						BannedImports.test(specifier) &&
-						!result
+						NodeProcess.env["VERGILIUS_ALLOW_NON_WEB"]?.length > 0 ||
+						exemptPaths.test(environment?.parentURL?.replaceAll("\\", "/"))
 					) {
-						const colonPos = specifier.indexOf(":");
-						if (colonPos > -1) {
-							throw(new TypeError(`Unsupported scheme "${specifier.substring(0, colonPos)}" for module "${specifier}". Supported schemes:\n - "data"\n - "file"\n - "jsr"`));
-						} else {
-							throw(new TypeError(`Import "${specifier}" not a dependency and not in import map from "${self.Deno?.mainModule ?? "<unknown>"}"`));
+						if (specifier.indexOf("npm:") === 0) {
+							specifier = specifier.substring(4);
+						};
+					} else {
+						if (BannedImports.test(specifier) && !result) {
+							const colonPos = specifier.indexOf(":");
+							if (colonPos > -1) {
+								throw(new TypeError(`Unsupported scheme "${specifier.substring(0, colonPos)}" for module "${specifier}". Supported schemes:\n - "data"\n - "file"\n - "jsr"`));
+							} else {
+								throw(new TypeError(`Import "${specifier}" not a dependency and not in import map from "${self.Deno?.mainModule ?? "<unknown>"}"`));
+							};
 						};
 					};
 				};

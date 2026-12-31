@@ -131,7 +131,7 @@
 			<div class="grid">
 				<div class="cell is-col-span-2 content is-size-5">
 					<h4>Node.js reliance, <span class="highlight">kept out</span>.</h4>
-					<p>We understand the pain when we are maintaining our own web-first projects. As such, when preloaded, access to all Node.js-specific globals from non-internal sources are removed and restricted by Fly Leaf, causing projects assuming the presence of Node.js globals to fail loudly. Setting <code>VERGILIUS_ALLOW_NON_WEB</code> to <code>1</code> temporarily lifts the restriction.</p>
+					<p>We understand the pain when we are maintaining our own web-first projects. As such, access to all Node.js-specific globals from non-internal sources are removed and restricted by Fly Leaf when preloaded, and all non-whitelisted Node.js-specific imports are blocked regardless of import method, causing most projects relying on Node.js conventions to fail loudly. Setting <code>VERGILIUS_ALLOW_NON_WEB</code> to <code>1</code> temporarily lifts the restriction.</p>
 					<p>By using runtimes with zero Node.js support like <a href="https://ende.sh" target="_blank">Ende</a> and <a href="https://txikijs.org" target="_blank">Txiki.js</a> alongside, you can be 100% sure your codebase is squeaky-clean, no Node.js involved.</p>
 				</div>
 				<div class="cell hide-on-small-screen"></div>

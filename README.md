@@ -135,7 +135,7 @@ Despite the documented support floor, unless your requirements state otherwise, 
 
 - [**Ant**](https://antjs.org/): Supported.
   - Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported
-  - Non-whitelisted `node:*`, `npm:*` and `^[A-Za-z\d]+$` imports are blocked entirely.
+  - Non-whitelisted `node:*`, `npm:*` and bare NPM specifier imports are blocked entirely.
   - Certain optional packages for Node.js like `npm:ws` are not needed.
 - [**Bun**](https://bun.sh/): Supported.
   - Certain optional packages for Node.js like `npm:ws` are not needed.
@@ -143,9 +143,9 @@ Despite the documented support floor, unless your requirements state otherwise, 
 - [**Ende**](https://ende.sh/): Supported.
   - `Deno.version.deno` set to the Deno version targeted by _Fly Leaf_.
 - [**Node.js**](https://nodejs.org): Supported
-  - Non-whitelisted `node:*`, `npm:*` and `^[A-Za-z\d]+$` imports are blocked entirely.
+  - Non-whitelisted `node:*`, `npm:*` and bare NPM specifier imports are blocked entirely.
   - WebSocket upgrading require the [`npm:ws`](https://npmjs.com/package/ws) package to be installed.
-- [**Porffor**](https://porffor.dev/): Supported.
+- [**Porffor**](https://porffor.dev/): WIP.
   - Not recommended for validation due to upfront AoT costs. Fly Leaf uses its own universal fallback when native checks and benchmarks are not supported.
   - WebSocket upgrading require the [`npm:ws`](https://npmjs.com/package/ws) package to be installed.
 - [**Txiki.js**](https://txikijs.org/): Async-only, WIP. Linux builds [available here](https://github.com/ltgcgo/build-service-bin/releases/tag/build-txiki), currently without FFI support.
@@ -218,7 +218,11 @@ Any deprecated feature that relies on resource IDs will not be re-implemented.
 - **Bundling** (`Deno.bundle`), for now. Use an external bundler like _ESBuild_, _tdewolff Minify_ or _SWC_, some of which can be directly used on runtimes supporting WebAssembly. May be reversed in the future with optional ESBuild interfacing.
 - **Cloud hosting**. _Fly Leaf_ is a compatibility layer, not a hosting provider.
 - **HTTP imports**. Unlike `require()` in CommonJS, ESM imports cannot be intercepted at all by solutions like _Fly Leaf_, as such it is solely up to the runtime to support HTTP imports. If the runtime does not support HTTP imports, you'll have to choose among loading bundles via importer ponyfills, vendoring, or registry mirroring.
-  - This also means that _Fly Leaf_ is unable to block runtime-native imports like `node:` and `npm:`. If you want to be absolutely certain your codebase does not rely on Node.js, please use _Ende_ with or without _Fly Leaf_.
+  - This also means that if the Node.js-compatible runtime itself doesn't offer `NodeModule.registerHooks`, _Fly Leaf_ would be unable to block runtime-native imports like `node:` and `npm:`.
+  - If you want to be absolutely certain your codebase does not rely on Node.js, choose any of the following combinations.
+    - With _Fly Leaf_: _Deno_, _Ende_, _Txiki.js_.
+    - Without _Fly Leaf_: _Ende_.
+  - Despite rejecting most, _Ant_ and _Node.js_ still permits a few whitelisted imports allowing Fly Leaf to function, so merely passing on either does not equate Node.js reliance-free.
 - `import.meta` polyfilling. `import.meta` needs native runtime support, as _Fly Leaf_ is purely unable to modify the entire `import.meta` object.
   - `import.meta.main`: Check the `IMM` column in the runtime table. Any older version will cause projects relying on its value being truthy break (e.g. ESBuild Deno CLI).
 - **Jupyter Notebook**, for now. Until the separate module is ready, please use dedicated Jupyter integration frameworks/libraries.
