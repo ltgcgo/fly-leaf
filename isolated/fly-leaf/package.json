@@ -1,7 +1,7 @@
 {
 	"name": "@ltgc/fly-leaf",
 	"type": "module",
-	"version": "0.0.9",
+	"version": "0.0.10",
 	"license": "LGPL-3.0-or-later",
 	"author": {
 		"name": "Lightingale Community",
@@ -39,13 +39,21 @@
 		"**/LICENSE*"
 	],
 	"exports": {
-		"async": {
-			"import": "./leaf.async.mjs",
-			"types": "./leaf.async.d.mts"
+		"./async": {
+			"import": "./dist/leaf.async.mjs",
+			"types": "./dist/leaf.async.d.mts"
 		},
-		"full": {
-			"import": "./leaf.full.mjs",
-			"types": "./leaf.full.d.mts"
+		"./full": {
+			"import": "./dist/leaf.full.mjs",
+			"types": "./dist/leaf.full.d.mts"
+		},
+		"./loadAsync": {
+			"import": "./dist/loadAsync.mjs",
+			"types": "./dist/loadAsync.d.mts"
+		},
+		"./loader": {
+			"import": "./dist/loader.mjs",
+			"types": "./dist/loader.d.mts"
 		}
 	}
 }
