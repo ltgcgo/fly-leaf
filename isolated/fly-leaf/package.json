@@ -14,7 +14,7 @@
 	"description": "🦕 Continuing Deno's web-first APIs without requiring Deno.",
 	"repository": {
 		"type": "url",
-		"url": "git+https://github.com/ltgcgo/octavia.git"
+		"url": "git+https://github.com/ltgcgo/fly-leaf.git"
 	},
 	"keywords": [
 		"fly leaf", "leaf", "vergilius",

@@ -1,15 +1,6 @@
 #!/bin/bash
 #echo "Building..."
 #shx build
-if [ ! -f "$(which tree)" ]; then
-	if [ -f "$(which doas)" ]; then
-		doas apt install -y tree
-	elif [ -f "$(which sudo)" ]; then
-		sudo apt install -y tree
-	else
-		apt install -y tree
-	fi
-fi
 
 echo "Constructing isolates..."
 cp -Llr ./dist isolated/fly-leaf/
@@ -18,7 +9,7 @@ cp -Llr LICENSE isolated/fly-leaf/
 cp -Llr README.md isolated/fly-leaf/
 
 echo "Tree structure for the isolates:"
-tree isolated
+find isolated -type f
 
 echo "Preparing for Node registries..."
 mkdir -p cache/npm
