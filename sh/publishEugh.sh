@@ -15,6 +15,7 @@ echo "Constructing isolates..."
 cp -Llr ./dist isolated/fly-leaf/
 cp -Llr ./libs isolated/fly-leaf/
 cp -Llr LICENSE isolated/fly-leaf/
+cp -Llr README.md isolated/fly-leaf/
 
 echo "Tree structure for the isolates:"
 tree isolated

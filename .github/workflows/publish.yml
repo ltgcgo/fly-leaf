@@ -61,6 +61,7 @@ jobs:
 
     permissions:
       contents: read
+      packages: write
       id-token: write
 
     steps:
@@ -87,6 +88,7 @@ jobs:
           CODEFLOE_AUTH_TOKEN: ${{ secrets.TOKEN_PUBLISH_CODEFLOE }}
           GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HORSIECODE_AUTH_TOKEN: ${{ secrets.TOKEN_PUBLISH_HORSIECODE }}
+          NPM_AUTH_TOKEN: 114514
       - name: Upload generated Node bundles
         uses: actions/upload-artifact@v7
         continue-on-error: true # This would be removed once the publish routine actually works.
