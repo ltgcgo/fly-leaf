@@ -6,7 +6,9 @@ on:
     paths:
       - ".github/workflows/publish.yml"
       - 'deno.json'
+      - 'isolated/fly-leaf/package.json'
       - 'sh/publish.sh'
+      - 'sh/publishEugh.sh'
       - 'src/data/**'
       - 'src/*/index.d.mts'
   workflow_dispatch:
@@ -90,4 +92,4 @@ jobs:
         continue-on-error: true # This would be removed once the publish routine actually works.
         with:
           name: package-bundle
-          path: isolated/**/*.tgz
+          path: cache/npm/*.tgz
