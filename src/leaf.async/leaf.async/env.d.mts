@@ -314,7 +314,7 @@ export interface LeafEnv {
 }
 export type Env = LeafEnv;
 
-declare type LeafImportMapBase = Record<string, string?>;
+declare type LeafImportMapBase = Record<string, string|null|undefined>;
 /** Web-compliant [import maps](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap) objects. Keys are specifiers, and specifiers ending in forward slashes get all children remapped to it without inferring file extensions, otherwise the remaps are exact.
 *
 * Pre-processing is employed to support certain features only native to Deno-derivatives, populating a temporary `bellMaps.json` file as well as the `~/.cache/belladonna` folder. For runtimes supporting import maps natively or via aid, both HTTP and JSR imports are supported _only_ if specified in the import maps. */

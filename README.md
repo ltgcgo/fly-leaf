@@ -6,11 +6,12 @@
 > **Warning**
 >
 > - Import/preload via `./src/<entry>/index.mjs` from tagged Git instead of `./dist/<entry>.mjs` on JSR for now. The release artefacts are currently affected by [ESBuild issue #4662](https://github.com/evanw/esbuild/issues/4662).
-> - _Fly Leaf_ is alpha-quality software. It's currently still being developed as a component of _Octavia_, with all activities in the parent repository. It will become an independent project just like _Rochelle_ and _Seamstress_ once its completion reaches a certain milestone, most likely around 0.1.x.
+> - _Fly Leaf_ is alpha-quality software. Please report bugs and exploits if found.
+> - _Fly Leaf_ was developed as a component of _Octavia_, with historical activities in the parent repository.
 
 🦕 Continuing Deno's web-first APIs without requiring Deno.
 
-This is a best-effort compatibility layer making the global Deno APIs available on multiple runtimes, as well as enforcing a subset of commonly expected web conventions (W3C, WHATWG, WinterTC) onto runtimes that may not conform to such. As the successor of _WingBlade_, even if Deno and all of its successors vanish, this library can make Deno's legacy far outliving originals. _Fly Leaf_ also makes runtime switching trivial, especially when waiting for security exploits to be patched on the primary runtime.
+This is a best-effort compatibility layer making the global Deno APIs available on multiple runtimes via re-implementation, as well as enforcing a subset of commonly expected web conventions (W3C, WHATWG, WinterTC) onto runtimes that may not conform to such. As the successor of _WingBlade_, even if Deno and all of its successors vanish, this library can make Deno's legacy far outliving originals. _Fly Leaf_ also makes runtime switching trivial, especially when waiting for security exploits to be patched on the primary runtime.
 
 _Fly Leaf_ makes all runtimes report as `Deno 2.9.10`, which is the current compatibility target. If relevant runtime features are provided, unstable Deno features will also be provided without a need for the `--unstable` flag, as that approach isn't feasible on alternative runtimes at all. API documentation available on [JSR](https://jsr.io/@ltgc/fly-leaf/doc).
 
