@@ -220,7 +220,7 @@ export type TestSnapshotOptions<T> = LeafExpectationOptions<T>;
 /** (WIP) Register a benchmark entry. For preloaded and default-imported Fly Leaf only, granular exports do not have this. When the entry gets executed depends on the runtime itself heavily, so it's recommended to follow the design guidelines stated in `LeafBaseSession`, which encourages more robust test designs. Subjects must have names provided, either via named functions or via name arguments.
 *
 * - For runtimes without native benchmark support or when the fallback is force enabled, unless native `test` APIs are offered, benchmarks start as soon as possible if no other benchmark is currently active, or waits until the one registered last finishes.
-* - When run via Belladonna in pure fallback mode, benchmarks only start _after_ the module itself completely finishes its evaluation **with** all top-level awaits resolved.
+* - When run in aided fallback mode via Belladonna, benchmarks only start _after_ the module itself completely finishes its evaluation **with** all top-level awaits resolved, and all standard outputs and errors are blocked when the benchmark runner is active.
 * - For Deno-derivatives, the benchmark entry will be executed after the module has been evaluated fully **with** all top-level awaits resolved.
 * - For Node.js after 26.9.0 with `node:bench` available, the behaviour follows its native benchmark runner, where no benchmarks start until the module has been evaluated fully **with** all top-level awaits resolved. Versions before use the fallback, so also check the behaviour in `test`. */
 export const bench: LeafBenchmarkHost;
@@ -228,7 +228,7 @@ export const bench: LeafBenchmarkHost;
 /** Register a check entry. For preloaded and default-imported Fly Leaf only, granular exports do not have this. When the entry gets executed depends on the runtime itself heavily, so it's recommended to follow the design guidelines stated in `LeafBaseSession`, which encourages more robust test designs. Subjects must have names provided, either via named functions or via name arguments.
 *
 * - For runtimes without native `test` support or when the fallback is force enabled, checks start as soon as possible if no other check is currently active, or waits until the one registered last finishes.
-* - When run in aided fallback mode via Belladonna, the check entry will be executed after the module has been evaluated fully **with** all top-level awaits resolved. For a more consistent experience on non-Deno-derivatives, the aided fallback mode might actually be preferrable over runtime-native primitives with more features.
+* - When run in aided fallback mode via Belladonna, the check entry will be executed after the module has been evaluated fully **with** all top-level awaits resolved. Unlike Deno, standard outputs and errors before the check runner starts are not handled. For a more consistent experience on non-Deno-derivatives, the aided fallback mode might actually be preferrable over runtime-native primitives with more features.
 * - For Deno-derivatives, the check entry will be executed after the module has been evaluated fully **with** all top-level awaits resolved.
 * - For Bun, the behaviour follows its native test runner, where no checks start until the module has been evaluated fully **with** all top-level awaits resolved.
 * - For Node.js, the behaviour follows its native test runner, where no checks start until the module has been evaluated fully. **without** all top-level awaits resolved */

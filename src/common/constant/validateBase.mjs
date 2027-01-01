@@ -26,6 +26,7 @@ let colourToggled = false;
 const colour = {
 	"clear": "",
 	"pad": "",
+	"cyan": "",
 	"pass": "",
 	"warn": "",
 	"fail": "",
@@ -106,6 +107,7 @@ export const colourProbe = function () {
 		// Colours.
 		colour.clear = "\x1b[0m";
 		colour.pad = "\x1b[0m\x1b[38;5;245m";
+		colour.cyan = "\x1b[0m\x1b[36m";
 		colour.pass = "\x1b[0m\x1b[32m";
 		colour.warn = "\x1b[0m\x1b[33m";
 		colour.fail = "\x1b[0m\x1b[31m";
@@ -119,7 +121,7 @@ export const colourProbe = function () {
 	statusRetry = `${colour.warn}retrying (attempt <attemptNo> failed)${colour.clear}`;
 	statusDots = [
 		`${colour.pad}.${colour.clear}`, // Pass.
-		`${colour.pass},${colour.clear}`, // Skip.
+		`${colour.cyan},${colour.clear}`, // Skip.
 		`${colour.failBold}!${colour.clear}` // Fail.
 	]; // Don't ask me why, ask Deno devs.
 
@@ -229,5 +231,7 @@ export function showCheckFooter(duration, passCount, failCount, flopCount, skipC
 		.replace("<countFlop>", flopCount)
 		.replace("<countSkip>", skipCount)
 		.replace("<duration>", normaliseDuration(duration))
+		.replace(" | 0 flaky", "")
+		.replace(" | 0 ignored", "")
 	);
 };

@@ -21,6 +21,17 @@ Fly Leaf has source code distributed on [Codeberg](https://codeberg.org/ltgc/fly
 
 Looking for runtime container images without Fly Leaf bundled? Check out Stratus ([Docker Hub](https://hub.docker.com/r/ltgc/stratus), [GitHub Packages](https://github.com/orgs/ltgcgo/packages/container/package/stratus), [Codeberg Packages](https://codeberg.org/ltgc/-/packages/container/stratus), [Codeberg](https://codeberg.org/ltgc/stratus), [GitHub](https://github.com/ltgcgo/stratus))!
 
+## Reasons
+### Why using Fly Leaf at all?
+Until a foundation is ready, Deno is dying. While Deno forks like Dodo and Ende exist, an extra set of guarantee never hurts. Don't waste your time migrate your codebase or relearn another runtime, keep using Deno APIs regardless.
+
+### Why Fly Leaf over alternatives?
+- Fly Leaf is web-compliant and ESM-only. Apart from the actual runtime adapters, it curbs runtime influence.
+- Fly Leaf rejects LLM-generated code. Read the [NN policy](./AGENT.md) for further details.
+- Fly Leaf restricts Node.js-conventions from seeping into your code. Most Node.js project will just crash, even on Node.js-compatible runtimes themselves.
+- Unlike `jsr:@cross` and Lightingale WingBlade, Fly Leaf doesn't need you to rewrite your codebase. Within the supported scope of APIs, most Deno project will just run without modification.
+- Unlike `npm:@swamp-club/buno`, Fly Leaf is not tied to a single JS runtime and never seeks to. All supported runtimes are replaceable hosts for you to run Deno code.
+
 ## Quick Start
 Vendoring is the recommended approach for loading _Fly Leaf_ that sidesteps runtime feature support altogether. All examples below assume the library is vendored under `./libs/fly-leaf@ltgcgo/`, but the exact path may vary.
 
