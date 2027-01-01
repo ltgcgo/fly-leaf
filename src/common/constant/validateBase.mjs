@@ -33,6 +33,7 @@ const printf = async function (target, text) {
 	writer.releaseLock();
 };
 
+let colourToggled = false;
 const colour = {
 	"clear": "",
 	"pad": "",
@@ -42,33 +43,24 @@ const colour = {
 	"failBold": "",
 	"failHiLt": ""
 };
-if (!self.Deno?.noColor) {
-	colour.clear = "\x1b[0m";
-	colour.pad = "\x1b[0m\x1b[38;5;245m";
-	colour.pass = "\x1b[0m\x1b[32m";
-	colour.warn = "\x1b[0m\x1b[33m";
-	colour.fail = "\x1b[0m\x1b[31m";
-	colour.failBold = "\x1b[0m\x1b[1m\x1b[31m";
-	colour.failHiLt = "\x1b[0m\x1b[1m\x1b[37m\x1b[41m";
-};
 
 // Nouns.
 export const nounTest = ["test", "tests"];
 
 // Statuses.
-export const statusOk = `${colour.pass}ok${colour.clear}`;
-export const statusIgnore = `${colour.warn}ignored${colour.clear}`;
-export const statusFail = `${colour.fail}FAILED${colour.clear}`;
-export const statusRetry = `${colour.warn}retrying (attempt <attemptNo> failed)${colour.clear}`;
-export const statusDots = [
+export let statusOk;
+export let statusIgnore = `${colour.warn}ignored${colour.clear}`;
+export let statusFail = `${colour.fail}FAILED${colour.clear}`;
+export let statusRetry = `${colour.warn}retrying (attempt <attemptNo> failed)${colour.clear}`;
+export let statusDots = [
 	`${colour.pad}.${colour.clear}`,
 	`${colour.pass},${colour.clear}`,
 	`${colour.failBold}!${colour.clear}`
 ];
 
 // Banners.
-export const bannerCheck = `${colour.pad}running <countTest> <nounTest> from <path>${colour.clear}`;
-export const bannerBench = `${colour.pad}Runtime | <trueRuntime> <trueVersion> (<platformTuple>)${colour.clear}
+export let bannerCheck = `${colour.pad}running <countTest> <nounTest> from <path>${colour.clear}`;
+export let bannerBench = `${colour.pad}Runtime | <trueRuntime> <trueVersion> (<platformTuple>)${colour.clear}
 ${colour.pad} Compat | Fly Leaf <leafVersion>${colour.clear}
 ${colour.pad}    API | Deno <denoVersion>${colour.clear}
 
@@ -78,24 +70,24 @@ ${colour.pad}<mainFileUrl>${colour.clear}
 | ----------- | --------------- | ------------- | --------------------- |`;
 
 // Titles.
-export const titleError = `
+export let titleError = `
 ${colour.failHiLt} ERRORS ${colour.clear}
 `;
-export const titleFailure = `
+export let titleFailure = `
 ${colour.failHiLt} FAILURES ${colour.clear}
 `;
 
 // Entries.
 export const entryCheckStart = `<name> ... `;
-export const entryCheckStop = `<name> ... <status> ${colour.pad}(<duration>)${colour.clear}`;
-export const entryCheckError = `<name> ${colour.pad}=> <location>${colour.clear}`;
-export const entryCheckErrorDesc = `${colour.failBold}error${colour.clear}: <error>`;
+export let entryCheckStop = `<name> ... <status> ${colour.pad}(<duration>)${colour.clear}`;
+export let entryCheckError = `<name> ${colour.pad}=> <location>${colour.clear}`;
+export let entryCheckErrorDesc = `${colour.failBold}error${colour.clear}: <error>`;
 
 // Footers.
-export const footerCheck = `
+export let footerCheck = `
 <status> | <countPass> passed | <countFail> failed | <countFlop> flaky | <countSkip> ignored ${colour.pad}(<duration>)${colour.clear}
 `;
-export const footerCheckFail = `${colour.failBold}error${colour.clear}: Test failed`;
+export let footerCheckFail = `${colour.failBold}error${colour.clear}: Test failed`;
 
 // Prepare.
 const normaliseDuration = (time = 0) => {
@@ -121,6 +113,59 @@ const normaliseDuration = (time = 0) => {
 		return `${scaledText}${timeUnit}`;
 	} else {
 		return "0ms";
+	};
+};
+export const colourProbe = function () {
+	if (colourToggled) return;
+	colourToggled = true;
+	if (self.Deno?.noColor) {
+		//console.debug("Disabled ANSI colours for the validator.");
+	} else {
+		//console.debug("Enabled ANSI colours for the validator.");
+
+		// Colours.
+		colour.clear = "\x1b[0m";
+		colour.pad = "\x1b[0m\x1b[38;5;245m";
+		colour.pass = "\x1b[0m\x1b[32m";
+		colour.warn = "\x1b[0m\x1b[33m";
+		colour.fail = "\x1b[0m\x1b[31m";
+		colour.failBold = "\x1b[0m\x1b[1m\x1b[31m";
+		colour.failHiLt = "\x1b[0m\x1b[1m\x1b[37m\x1b[41m";
+
+		// Statuses.
+		statusOk = `${colour.pass}ok${colour.clear}`;
+		statusIgnore = `${colour.warn}ignored${colour.clear}`;
+		statusFail = `${colour.fail}FAILED${colour.clear}`;
+		statusRetry = `${colour.warn}retrying (attempt <attemptNo> failed)${colour.clear}`;
+		statusDots = [
+			`${colour.pad}.${colour.clear}`,
+			`${colour.pass},${colour.clear}`,
+			`${colour.failBold}!${colour.clear}`
+		];
+
+		// Banners.
+		bannerCheck = `${colour.pad}running <countTest> <nounTest> from <path>${colour.clear}`;
+		bannerBench = `${colour.pad}Runtime | <trueRuntime> <trueVersion> (<platformTuple>)${colour.clear}
+${colour.pad} Compat | Fly Leaf <leafVersion>${colour.clear}
+${colour.pad}    API | Deno <denoVersion>${colour.clear}
+
+${colour.pad}<mainFileUrl>${colour.clear}
+
+| benchmark   | time/iter (avg) |        iter/s |      (min … max)      |
+| ----------- | --------------- | ------------- | --------------------- |`;
+
+		// Titles.
+		titleError = `\n${colour.failHiLt} ERRORS ${colour.clear}\n`;
+		titleFailure = `\n${colour.failHiLt} FAILURES ${colour.clear}\n`;
+
+		// Entries.
+		entryCheckStop = `<name> ... <status> ${colour.pad}(<duration>)${colour.clear}`;
+		entryCheckError = `<name> ${colour.pad}=> <location>${colour.clear}`;
+		entryCheckErrorDesc = `${colour.failBold}error${colour.clear}: <error>`;
+
+		// Footers.
+		footerCheck = `\n<status> | <countPass> passed | <countFail> failed | <countFlop> flaky | <countSkip> ignored ${colour.pad}(<duration>)${colour.clear}\n`;
+		footerCheckFail = `${colour.failBold}error${colour.clear}: Test failed`;
 	};
 };
 

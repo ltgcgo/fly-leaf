@@ -265,6 +265,7 @@ export const runBellValidator = async (context) => {
 	const path = context?.invokeScript ?? "<not provided>";
 	const reporter = context?.testReporter ?? "pretty";
 	populatePathReplace();
+	messages.colourProbe();
 	switch (validateType) {
 		case 1: {
 			// Benchmarks.
@@ -423,6 +424,7 @@ ValidatorInternals.benchExternal = function (args) {
 /** @returns {void} */
 ValidatorInternals.testExternal = function (args) {
 	if (useAndTestTypeFail(2)) return;
+	messages.colourProbe();
 	const [name, subject, entry] = splitArgs.apply(null, args);
 	if (isBellActive) {
 		if (entry?.ignore) {
