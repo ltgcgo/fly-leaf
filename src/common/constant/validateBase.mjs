@@ -4,21 +4,10 @@
 
 "use strict";
 
+import { RealConsole } from "./console.mjs";
+
 /// <reference path="../../leaf.async/index.d.mts" />
 
-/** - `0`: Nothing.
-* - `1`: Check beforeAll.
-* - `2`: Check beforeEach.
-* - `3`: Check subject.
-* - `4`: Check afterEach.
-* - `5`: Check afterAll.
-* - `6`: Benchmark.
-* @type {0|1|2|3|4|5|6} */
-export let validationStatus = 0;
-/** @param {typeof validationStatus} e */
-export function validatorState(e) {
-	validationStatus = e;
-};
 const checkFormats = new Set("pretty,dot,tap".split(",")); // JUnit will not be supported until an XML roundtripper is available.
 export const textCheckFormats = [... checkFormats].join(", ");
 const u8Enc = new TextEncoder();
@@ -102,9 +91,9 @@ export const colourProbe = function () {
 	if (colourToggled) return;
 	colourToggled = true;
 	if (self.Deno?.noColor) {
-		//console.debug("Disabled ANSI colours for the validator.");
+		//RealConsole.debug("Disabled ANSI colours for the validator.");
 	} else {
-		//console.debug("Enabled ANSI colours for the validator.");
+		//RealConsole.debug("Enabled ANSI colours for the validator.");
 
 		// Colours.
 		colour.clear = "\x1b[0m";
@@ -172,7 +161,7 @@ export function showCheckDotResult(status) {
 	return printf(self.Deno?.stdout, statusDots[status]);
 };
 export function showCheckStart(name) {
-	console.info(entryCheckStart
+	RealConsole.info(entryCheckStart
 		.replace("<name>", name)
 	);
 };
@@ -182,7 +171,7 @@ export function showCheckStartShort(name) {
 	);
 };
 export function showCheckRetry(name, attemptNo, errUnion) {
-	console.info(entryCheckStop
+	RealConsole.info(entryCheckStop
 		.replace("<name>", `\x8d\r${name}`)
 		.replace("<status>",
 			statusRetry.replace("<attemptNo>", attemptNo)
@@ -190,7 +179,7 @@ export function showCheckRetry(name, attemptNo, errUnion) {
 	);
 };
 export function showCheckRetryShort(name, attemptNo, errUnion) {
-	console.info(entryCheckStop
+	RealConsole.info(entryCheckStop
 		.replace("<name> ... ", "")
 		.replace("<status>",
 			statusRetry.replace("<attemptNo>", attemptNo)
@@ -198,26 +187,26 @@ export function showCheckRetryShort(name, attemptNo, errUnion) {
 	);
 };
 export function showCheckStop(name, status, duration) {
-	console.info(entryCheckStop
+	RealConsole.info(entryCheckStop
 		.replace("<name>", `\x8d\r${name}`)
 		.replace("<status>", [statusOk, statusIgnore, statusFail][status])
 		.replace("<duration>", normaliseDuration(duration))
 	);
 };
 export function showCheckStopShort(name, status, duration) {
-	console.info(entryCheckStop
+	RealConsole.info(entryCheckStop
 		.replace("<name> ... ", "")
 		.replace("<status>", [statusOk, statusIgnore, statusFail][status])
 		.replace("<duration>", normaliseDuration(duration))
 	);
 };
 export function showCheckErrorDesc(err) {
-	console.info(entryCheckErrorDesc
+	RealConsole.info(entryCheckErrorDesc
 		.replace("<error>", typeof err === "object" ? (typeof err.text === "string" ? err.text : `${err.name ?? "<empty name>"}: ${err.message ?? "<empty message>"}`) : JSON.stringify(err) ?? err?.toString() ?? "<nullish>")
 	);
 };
 export function showCheckFooter(duration, passCount, failCount, flopCount, skipCount) {
-	console.info(footerCheck
+	RealConsole.info(footerCheck
 		.replace("<status>", failCount > 0 ? statusFail : statusOk)
 		.replace("<countPass>", passCount)
 		.replace("<countFail>", failCount)

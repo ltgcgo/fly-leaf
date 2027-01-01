@@ -21,7 +21,9 @@ import {
 import { StackLineMatcher } from "../class/matchers.mjs";
 import { isBellActive } from "../util/bellBase.mjs";
 import { splitArgs } from "../util/validate.mjs";
+import { validatorState } from "../method/validateBase.mjs";
 import * as messages from "./validateBase.mjs";
+import { RealConsole, setConsoleToggle } from "./console.mjs";
 
 const debugMode = true;
 const deepDebug = false;
@@ -48,7 +50,7 @@ const useAndTestTypeFail = function (type) {
 	if (validateType === 0) {
 		validateType = type;
 	} else if (validateType !== type) {
-		debugMode && console.error(`The current session can only be used for ${nameTypeList[validateType]}s instead of ${nameTypeList[type]}s. The invocation has been ignored.`);
+		debugMode && RealConsole.error(`The current session can only be used for ${nameTypeList[validateType]}s instead of ${nameTypeList[type]}s. The invocation has been ignored.`);
 		return true;
 	};
 	return false;
@@ -74,7 +76,7 @@ const populatePathReplace = function () {
 			};
 			pathReplace.unshift([replaceWith, replacePathP, replacePathU, replacePathW]);
 		};
-		//console.debug(pathReplace);
+		//RealConsole.debug(pathReplace);
 	};
 };
 
@@ -157,14 +159,14 @@ const replacePaths = (unclean) => {
 * @returns {Promise<0|1|2>} */
 const executeCheck = async function (isHook, name, subject, entry, context, isBelladonna) {
 	let passStatus = 0; // [**pass**, flaky, fail]
-	deepDebug && console.debug([
+	deepDebug && RealConsole.debug([
 		"subject",
 		"beforeAll",
 		"beforeEach",
 		"afterEach",
 		"afterAll"
 	][isHook]);
-	messages.validatorState([3, 1, 2, 4, 5][isHook]);
+	validatorState([3, 1, 2, 4, 5][isHook]);
 	if (isHook > 0) {
 		await subject();
 	} else {
@@ -235,7 +237,7 @@ const executeCheck = async function (isHook, name, subject, entry, context, isBe
 			throw(new ValidatorInternalText(`Test timed out after ${entry.timeout}ms.`));
 		};
 	};
-	messages.validatorState(0);
+	validatorState(0);
 	return passStatus;
 };
 /** @param {0|1|2|3|4} isHook // subject, beforeAll, beforeEach, afterEach, afterAll
@@ -246,13 +248,16 @@ const executeCheck = async function (isHook, name, subject, entry, context, isBe
 const scheduleJob = function (isHook, name, subject, entry, context) {
 	populatePathReplace();
 	currentJob = currentJob.then(async () => {
+		setConsoleToggle(true);
 		await executeCheck(isHook, name, subject, entry, context);
+		setConsoleToggle(false);
 	}).catch(async (err) => {
 		// Collection of the actual final failure.
 		context[KeyEmbedError] = err;
 		failedAny = true;
 		context[KeyEntryState] = 2;
-		messages.validatorState(0);
+		setConsoleToggle(false);
+		validatorState(0);
 	})/*.finally(async () => {
 		if (isHook === 0 && context[KeyRunCount] > 0) {
 			scheduleJob(isHook, name, subject, entry, context);
@@ -278,13 +283,17 @@ export const runBellValidator = async (context) => {
 				return;
 			};
 			if (reporter === "pretty") {
-				console.info(messages.bannerCheck
+				RealConsole.info(messages.bannerCheck
 					.replace("<countTest>", registered.length)
 					.replace("<nounTest>", messages.nounTest[+ (registered.length >= 2)])
 					.replace("<path>", path)
 				);
+				setConsoleToggle(true);
+			} else {
+				setConsoleToggle(false);
 			};
 			let entireDuration = 0;
+			validatorState(1);
 			for (const e of hookAllBefore) {
 				try {
 					await e.apply(null);
@@ -292,6 +301,7 @@ export const runBellValidator = async (context) => {
 					// What to put in this hook?
 				};
 			};
+			validatorState(0);
 			const errors = [];
 			const flakies = [];
 			const ignored = [];
@@ -314,6 +324,7 @@ export const runBellValidator = async (context) => {
 					ignored.push([name]);
 					continue;
 				};
+				validatorState(2);
 				for (const e of hookEachBefore) {
 					try {
 						await e.apply(null);
@@ -321,6 +332,7 @@ export const runBellValidator = async (context) => {
 						// What to put in this hook?
 					};
 				};
+				validatorState(0);
 				const checkContext = getRootContext(LeafCheckSession, name);
 				if (entry?.repeats >= 1) {
 					checkContext[KeyRunCount] += Math.floor(entry.repeats);
@@ -339,9 +351,10 @@ export const runBellValidator = async (context) => {
 					checkContext[KeyEmbedError] = err;
 					failedAny = true;
 					checkContext[KeyEntryState] = 2;
-					messages.validatorState(0);
+					validatorState(0);
 					errors.push([name, getStackPath(err, 0), err]);
 				};
+				validatorState(4);
 				for (const e of hookEachAfter) {
 					try {
 						await e.apply(null);
@@ -349,6 +362,7 @@ export const runBellValidator = async (context) => {
 						// What to put in this hook?
 					};
 				};
+				validatorState(0);
 				switch (reporter) {
 					case "pretty": {
 						messages.showCheckStopShort(name, checkContext[KeyEntryState] ? 2 : 0, currentContext[KeyDuration] || 0);
@@ -361,6 +375,7 @@ export const runBellValidator = async (context) => {
 				};
 				entireDuration += currentContext[KeyDuration];
 			};
+			validatorState(5);
 			for (const e of hookAllAfter) {
 				try {
 					await e.apply(null);
@@ -368,25 +383,26 @@ export const runBellValidator = async (context) => {
 					// What to put in this hook?
 				};
 			};
+			validatorState(0);
 			if (errors.length > 0) {
-				console.info(messages.titleError);
+				RealConsole.info(messages.titleError);
 				for (let i = 0; i < errors.length; i ++) {
 					if (i > 0) {
-						console.info("");
+						RealConsole.info("");
 					};
 					const [name, path, err] = errors[i];
-					console.info(messages.entryCheckError
+					RealConsole.info(messages.entryCheckError
 						.replace("<name>", name)
 						.replace("<location>", replacePaths(path))
 					);
 					messages.showCheckErrorDesc(err);
 					if (err.stack) {
-						console.info(replacePaths(err.stack.replace(`${err.name}: ${err.message}\n`, "")));
+						RealConsole.info(replacePaths(err.stack.replace(`${err.name}: ${err.message}\n`, "")));
 					};
 				};
-				console.info(messages.titleFailure);
+				RealConsole.info(messages.titleFailure);
 				for (const [name, path] of errors) {
-					console.info(messages.entryCheckError
+					RealConsole.info(messages.entryCheckError
 						.replace("<name>", name)
 						.replace("<location>", replacePaths(path))
 					);
@@ -396,7 +412,7 @@ export const runBellValidator = async (context) => {
 					registered.length - errors.length - ignored.length,
 					errors.length, flakies.length, ignored.length
 				);
-				console.error(messages.footerCheckFail);
+				RealConsole.error(messages.footerCheckFail);
 				Deno.exitCode = 1;
 			} else {
 				messages.showCheckFooter(
@@ -442,7 +458,7 @@ ValidatorInternals.testExternal = function (args) {
 			messages.showCheckStart(name);
 		}, null);
 		if (deepDebug && hookEachBefore.length > 0) {
-			console.debug(`Hooked "beforeEach", size ${hookEachBefore.length}.`);
+			RealConsole.debug(`Hooked "beforeEach", size ${hookEachBefore.length}.`);
 		};
 		for (const hook of hookEachBefore) {
 			scheduleJob(2, null, hook, null);
@@ -453,7 +469,7 @@ ValidatorInternals.testExternal = function (args) {
 		};
 		scheduleJob(0, name, subject, entry, checkContext);
 		if (deepDebug && hookEachBefore.length > 0) {
-			console.debug(`Hooked "afterEach", size ${hookEachBefore.length}.`);
+			RealConsole.debug(`Hooked "afterEach", size ${hookEachBefore.length}.`);
 		};
 		for (const hook of hookEachAfter) {
 			scheduleJob(3, null, hook, null);
@@ -466,15 +482,15 @@ ValidatorInternals.testExternal = function (args) {
 				const errorSharedLine = messages.entryCheckError
 					.replace("<name>", name)
 					.replace("<location>", replacePaths(getStackPath(err, 0, true)));
-				console.info(messages.titleError);
-				console.info(errorSharedLine);
+				RealConsole.info(messages.titleError);
+				RealConsole.info(errorSharedLine);
 				messages.showCheckErrorDesc(err);
 				if (err.stack) {
-					console.info(replacePaths(err.stack.replace(`${err.name}: ${err.message}\n`, "")));
+					RealConsole.info(replacePaths(err.stack.replace(`${err.name}: ${err.message}\n`, "")));
 				};
-				console.info(messages.titleFailure);
-				console.info(errorSharedLine);
-				console.info("");
+				RealConsole.info(messages.titleFailure);
+				RealConsole.info(errorSharedLine);
+				RealConsole.info("");
 			};
 			if (failedAny) Deno.exitCode = 1;
 		}, null);

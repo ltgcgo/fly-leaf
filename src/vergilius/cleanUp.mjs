@@ -196,6 +196,13 @@ export function executeCleanUp(thisTarget = globalThis, denoCompatible = thisTar
 		thisTarget.eval = MITMEval;
 		//thisTarget.Function = wrapProxies(MITMFunction, ["Function"], true);
 		thisTarget.Function = MITMFunction;
+		removeProperties(thisTarget.console, [
+			"context",
+			"createTask",
+			"profile",
+			"profileEnd",
+			"timeStamp"
+		]);
 		removeProperties(thisTarget.Date.prototype, [
 			"getYear",
 			"setYear",
