@@ -49,45 +49,28 @@ export const nounTest = ["test", "tests"];
 
 // Statuses.
 export let statusOk;
-export let statusIgnore = `${colour.warn}ignored${colour.clear}`;
-export let statusFail = `${colour.fail}FAILED${colour.clear}`;
-export let statusRetry = `${colour.warn}retrying (attempt <attemptNo> failed)${colour.clear}`;
-export let statusDots = [
-	`${colour.pad}.${colour.clear}`,
-	`${colour.pass},${colour.clear}`,
-	`${colour.failBold}!${colour.clear}`
-];
+export let statusIgnore;
+export let statusFail;
+export let statusRetry;
+export let statusDots;
 
 // Banners.
-export let bannerCheck = `${colour.pad}running <countTest> <nounTest> from <path>${colour.clear}`;
-export let bannerBench = `${colour.pad}Runtime | <trueRuntime> <trueVersion> (<platformTuple>)${colour.clear}
-${colour.pad} Compat | Fly Leaf <leafVersion>${colour.clear}
-${colour.pad}    API | Deno <denoVersion>${colour.clear}
-
-${colour.pad}<mainFileUrl>${colour.clear}
-
-| benchmark   | time/iter (avg) |        iter/s |      (min … max)      |
-| ----------- | --------------- | ------------- | --------------------- |`;
+export let bannerCheck;
+export let bannerBench;
 
 // Titles.
-export let titleError = `
-${colour.failHiLt} ERRORS ${colour.clear}
-`;
-export let titleFailure = `
-${colour.failHiLt} FAILURES ${colour.clear}
-`;
+export let titleError;
+export let titleFailure;
 
 // Entries.
 export const entryCheckStart = `<name> ... `;
-export let entryCheckStop = `<name> ... <status> ${colour.pad}(<duration>)${colour.clear}`;
-export let entryCheckError = `<name> ${colour.pad}=> <location>${colour.clear}`;
-export let entryCheckErrorDesc = `${colour.failBold}error${colour.clear}: <error>`;
+export let entryCheckStop;
+export let entryCheckError;
+export let entryCheckErrorDesc;
 
 // Footers.
-export let footerCheck = `
-<status> | <countPass> passed | <countFail> failed | <countFlop> flaky | <countSkip> ignored ${colour.pad}(<duration>)${colour.clear}
-`;
-export let footerCheckFail = `${colour.failBold}error${colour.clear}: Test failed`;
+export let footerCheck;
+export let footerCheckFail;
 
 // Prepare.
 const normaliseDuration = (time = 0) => {
@@ -131,21 +114,21 @@ export const colourProbe = function () {
 		colour.fail = "\x1b[0m\x1b[31m";
 		colour.failBold = "\x1b[0m\x1b[1m\x1b[31m";
 		colour.failHiLt = "\x1b[0m\x1b[1m\x1b[37m\x1b[41m";
+	};
+	// Statuses.
+	statusOk = `${colour.pass}ok${colour.clear}`;
+	statusIgnore = `${colour.warn}ignored${colour.clear}`;
+	statusFail = `${colour.fail}FAILED${colour.clear}`;
+	statusRetry = `${colour.warn}retrying (attempt <attemptNo> failed)${colour.clear}`;
+	statusDots = [
+		`${colour.pad}.${colour.clear}`, // Pass.
+		`${colour.pass},${colour.clear}`, // Skip.
+		`${colour.failBold}!${colour.clear}` // Fail.
+	]; // Don't ask me why, ask Deno devs.
 
-		// Statuses.
-		statusOk = `${colour.pass}ok${colour.clear}`;
-		statusIgnore = `${colour.warn}ignored${colour.clear}`;
-		statusFail = `${colour.fail}FAILED${colour.clear}`;
-		statusRetry = `${colour.warn}retrying (attempt <attemptNo> failed)${colour.clear}`;
-		statusDots = [
-			`${colour.pad}.${colour.clear}`,
-			`${colour.pass},${colour.clear}`,
-			`${colour.failBold}!${colour.clear}`
-		];
-
-		// Banners.
-		bannerCheck = `${colour.pad}running <countTest> <nounTest> from <path>${colour.clear}`;
-		bannerBench = `${colour.pad}Runtime | <trueRuntime> <trueVersion> (<platformTuple>)${colour.clear}
+	// Banners.
+	bannerCheck = `${colour.pad}running <countTest> <nounTest> from <path>${colour.clear}`;
+	bannerBench = `${colour.pad}Runtime | <trueRuntime> <trueVersion> (<platformTuple>)${colour.clear}
 ${colour.pad} Compat | Fly Leaf <leafVersion>${colour.clear}
 ${colour.pad}    API | Deno <denoVersion>${colour.clear}
 
@@ -154,19 +137,18 @@ ${colour.pad}<mainFileUrl>${colour.clear}
 | benchmark   | time/iter (avg) |        iter/s |      (min … max)      |
 | ----------- | --------------- | ------------- | --------------------- |`;
 
-		// Titles.
-		titleError = `\n${colour.failHiLt} ERRORS ${colour.clear}\n`;
-		titleFailure = `\n${colour.failHiLt} FAILURES ${colour.clear}\n`;
+	// Titles.
+	titleError = `\n${colour.failHiLt} ERRORS ${colour.clear}\n`;
+	titleFailure = `\n${colour.failHiLt} FAILURES ${colour.clear}\n`;
 
-		// Entries.
-		entryCheckStop = `<name> ... <status> ${colour.pad}(<duration>)${colour.clear}`;
-		entryCheckError = `<name> ${colour.pad}=> <location>${colour.clear}`;
-		entryCheckErrorDesc = `${colour.failBold}error${colour.clear}: <error>`;
+	// Entries.
+	entryCheckStop = `<name> ... <status> ${colour.pad}(<duration>)${colour.clear}`;
+	entryCheckError = `<name> ${colour.pad}=> <location>${colour.clear}`;
+	entryCheckErrorDesc = `${colour.failBold}error${colour.clear}: <error>`;
 
-		// Footers.
-		footerCheck = `\n<status> | <countPass> passed | <countFail> failed | <countFlop> flaky | <countSkip> ignored ${colour.pad}(<duration>)${colour.clear}\n`;
-		footerCheckFail = `${colour.failBold}error${colour.clear}: Test failed`;
-	};
+	// Footers.
+	footerCheck = `\n<status> | <countPass> passed | <countFail> failed | <countFlop> flaky | <countSkip> ignored ${colour.pad}(<duration>)${colour.clear}\n`;
+	footerCheckFail = `${colour.failBold}error${colour.clear}: Test failed`;
 };
 
 // Synthesise.
