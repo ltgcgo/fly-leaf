@@ -54,6 +54,9 @@
 		"./loader": {
 			"import": "./dist/loader.mjs",
 			"types": "./dist/loader.d.mts"
+		},
+		"./vergilius": {
+			"import": "./dist/vergilius.mjs"
 		}
 	}
 }
