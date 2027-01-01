@@ -23,7 +23,13 @@ import { isBellActive } from "../util/bellBase.mjs";
 import { splitArgs } from "../util/validate.mjs";
 import { validatorState } from "../method/validateBase.mjs";
 import * as messages from "./validateBase.mjs";
-import { RealConsole, setConsoleToggle } from "./console.mjs";
+import {
+	consoleRetrievals,
+	printBannerIfChanged,
+	RealConsole,
+	setConsoleChangeBanner,
+	setConsoleToggle
+} from "./console.mjs";
 
 const debugMode = true;
 const deepDebug = false;
@@ -148,6 +154,7 @@ const replacePaths = (unclean) => {
 	};
 	return result;
 };
+let consoleInvocationCount = 0;
 /** @param {0|1|2|3|4} isHook // subject, beforeAll, beforeEach, afterEach, afterAll
 * @param {string} name
 * @param {Leaf.LeafTestSubject<Leaf.LeafBenchmarkSession|Leaf.LeafCheckSession>} subject
@@ -174,6 +181,7 @@ const executeCheck = async function (isHook, name, subject, entry, context, isBe
 		context[KeyEntryState] = 1;
 		for (let i = 0; i < context[KeyRunCount]; i ++) {
 			try {
+				consoleInvocationCount = consoleRetrievals;
 				context[KeyStartAt] = performance.now();
 				await subject(currentContext);
 				context[KeyDuration] += performance.now() - context[KeyStartAt];
@@ -187,13 +195,22 @@ const executeCheck = async function (isHook, name, subject, entry, context, isBe
 					passStatus = 1;
 					let timedOut = false;
 					for (let j = 1; j <= entry.retry; j ++) {
+						validatorState(0);
 						if (isBelladonna) {
 							switch (isBelladonna.reporter) {
 								case null:
 								case undefined:
 								case "pretty": {
-									messages.showCheckRetryShort(name, j, errUnion);
-									await messages.showCheckStartShort(name);
+									const printed = consoleInvocationCount < consoleRetrievals;
+									printBannerIfChanged(consoleInvocationCount, messages.seperateBodyStop);
+									if (printed) {
+										await messages.showCheckStartShort(name);
+									} else if (j > 1) {
+										RealConsole.info("");
+										await messages.showCheckStartShort(name);
+									};
+									await messages.showCheckRetryShort(name, j, errUnion);
+									//await messages.showCheckStartShort(name);
 									break;
 								};
 								case "dot": {
@@ -204,6 +221,8 @@ const executeCheck = async function (isHook, name, subject, entry, context, isBe
 						} else {
 							messages.showCheckRetry(name, j, errUnion);
 						};
+						consoleInvocationCount = consoleRetrievals;
+						validatorState([3, 1, 2, 4, 5][isHook]);
 						try {
 							context[KeyStartAt] = performance.now();
 							await subject(currentContext);
@@ -292,8 +311,10 @@ export const runBellValidator = async (context) => {
 			} else {
 				setConsoleToggle(false);
 			};
+			consoleInvocationCount = consoleRetrievals;
 			let entireDuration = 0;
 			validatorState(1);
+			setConsoleChangeBanner(messages.seperateHeadStart);
 			for (const e of hookAllBefore) {
 				try {
 					await e.apply(null);
@@ -302,10 +323,13 @@ export const runBellValidator = async (context) => {
 				};
 			};
 			validatorState(0);
+			printBannerIfChanged(consoleInvocationCount, messages.seperateHeadStop);
 			const errors = [];
 			const flakies = [];
 			const ignored = [];
+			setConsoleChangeBanner(messages.seperateBodyStart);
 			for (const e of registered) {
+				consoleInvocationCount = consoleRetrievals;
 				const [name, subject, entry] = splitArgs.apply(null, e);
 				if (reporter === "pretty") {
 					await messages.showCheckStartShort(name);
@@ -337,11 +361,13 @@ export const runBellValidator = async (context) => {
 				if (entry?.repeats >= 1) {
 					checkContext[KeyRunCount] += Math.floor(entry.repeats);
 				};
+				let isFloppy = false;
 				try {
 					switch (await executeCheck(0, name, subject, entry, checkContext, {
 						reporter
 					})) {
 						case 1: {
+							isFloppy = true;
 							flakies.push([name]);
 							break;
 						};
@@ -363,8 +389,16 @@ export const runBellValidator = async (context) => {
 					};
 				};
 				validatorState(0);
+				printBannerIfChanged(consoleInvocationCount, messages.seperateBodyStop);
 				switch (reporter) {
 					case "pretty": {
+						if (consoleInvocationCount < consoleRetrievals) {
+							await messages.showCheckStartShort(name);
+						};
+						if (isFloppy) {
+							RealConsole.info("");
+							await messages.showCheckStartShort(name);
+						};
 						messages.showCheckStopShort(name, checkContext[KeyEntryState] ? 2 : 0, currentContext[KeyDuration] || 0);
 						break;
 					};
@@ -375,6 +409,8 @@ export const runBellValidator = async (context) => {
 				};
 				entireDuration += currentContext[KeyDuration];
 			};
+			consoleInvocationCount = consoleRetrievals;
+			setConsoleChangeBanner(messages.seperateTailStart);
 			validatorState(5);
 			for (const e of hookAllAfter) {
 				try {
@@ -384,6 +420,8 @@ export const runBellValidator = async (context) => {
 				};
 			};
 			validatorState(0);
+			setConsoleChangeBanner("");
+			printBannerIfChanged(consoleInvocationCount, messages.seperateTailStop);
 			if (errors.length > 0) {
 				RealConsole.info(messages.titleError);
 				for (let i = 0; i < errors.length; i ++) {

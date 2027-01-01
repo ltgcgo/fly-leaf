@@ -61,6 +61,14 @@ export let entryCheckErrorDesc;
 export let footerCheck;
 export let footerCheckFail;
 
+// Separators.
+export let seperateHeadStart;
+export let seperateHeadStop;
+export let seperateBodyStart;
+export let seperateBodyStop;
+export let seperateTailStart;
+export let seperateTailStop;
+
 // Prepare.
 const normaliseDuration = (time = 0) => {
 	if (time > 0) {
@@ -138,6 +146,14 @@ ${colour.pad}<mainFileUrl>${colour.clear}
 	// Footers.
 	footerCheck = `\n<status> | <countPass> passed | <countFail> failed | <countFlop> flaky | <countSkip> ignored ${colour.pad}(<duration>)${colour.clear}\n`;
 	footerCheckFail = `${colour.failBold}error${colour.clear}: Test failed`;
+
+	// Separators.
+	seperateHeadStart = `${colour.pad}------- pre-test output -------${colour.clear}`;
+	seperateHeadStop = `${colour.pad}----- pre-test output end -----${colour.clear}`;
+	seperateBodyStart = `\n${colour.pad}------- output -------${colour.clear}`;
+	seperateBodyStop = `${colour.pad}----- output end -----${colour.clear}`;
+	seperateTailStart = `${colour.pad}------- post-test output -------${colour.clear}`;
+	seperateTailStop = `${colour.pad}----- post-test output end -----${colour.clear}`;
 };
 
 // Synthesise.
@@ -179,7 +195,7 @@ export function showCheckRetry(name, attemptNo, errUnion) {
 	);
 };
 export function showCheckRetryShort(name, attemptNo, errUnion) {
-	RealConsole.info(entryCheckStop
+	return printf(self.Deno?.stdout, entryCheckStop
 		.replace("<name> ... ", "")
 		.replace("<status>",
 			statusRetry.replace("<attemptNo>", attemptNo)

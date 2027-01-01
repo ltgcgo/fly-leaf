@@ -4,7 +4,7 @@
 
 "use strict";
 
-let flopSwitch = true;
+let flopSwitch = 0;
 
 Deno.test({
 	"fn": async function checkPass() {}
@@ -15,12 +15,12 @@ Deno.test({
 });
 Deno.test({
 	"fn": async function checkFlop() {
-		if (flopSwitch) {
-			flopSwitch = false;
+		if (flopSwitch < 2) {
+			flopSwitch ++;
 			throw("Bogus error.");
 		};
 	},
-	"retry": 1
+	"retry": 2
 });
 Deno.test({
 	"fn": async function checkFail() {
