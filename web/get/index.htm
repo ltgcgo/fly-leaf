@@ -46,7 +46,110 @@
 		</div>
 	</div>
 	<div class="container content mb-0 px-4 py-2 is-max-desktop">
+		<h2 id="use-fly-leaf">Using Fly Leaf</h2>
+		<p>Read the <a href="#dist-fly-leaf">distribution channels</a> section to download Fly Leaf.</p>
+		<p>Fly Leaf offers two separate variants of the same Deno API. Unless absolutely needed, it's generally recommended to use the async-only variant.</p>
+		<p>When both the synchronous and the asynchronous versions of the same API exist, subject to runtime feature availability, the async-only Fly Leaf variant implements only the asynchronous subset of the Deno APIs. This allows Fly Leaf to support more runtimes and use more runtime-native features. The full variant offers the entire collection of in-scope Deno APIs, subject to runtime feature availability.</p>
+		<p>Unless explicitly specified otherwise in the API documentation, always assume Fly Leaf to be reproducing exact behaviour of actual Deno. If it mismatches Deno deterministically and it's not documented, it is a bug in Fly Leaf unless Deno uses Node.js paradigms.</p>
+		<p>If Leaf is genuinely unable to reproduce the API surface, at least without extra gotchas, <code>leaf*</code>-prefixed alternatives with more or less the same surface will be introduced alongside the non-prefixed versions with very basic guarantees.</p>
+		<p>All supported runtimes set <code>Deno.version.backend</code> and <code>Deno.version.engine</code>. For a list of valid values, read the <a href="./compat.htm#runtimes">runtimes</a> section in the compatibility viewer.</p>
+		<h3 id="use-leaf-preload">Preloading</h3>
+		<p>Preloading the Fly Leaf loader is always the recommended way of using Fly Leaf, causing the Deno globals to be installed without requiring any code change. Normal Deno methods and properties should be available under <code>Deno</code>, but <code>leaf*</code> variants are only guaranteed to appear in <code>Leaf</code> due to possible oversights.</p>
+		<p>Runtimes may not actually execute the loader in the context of REPL, so debug with caution. If available, you can also use <a href="../belladonna/">Belladonna</a> instead to take care of preloading and lifecycle management without having to consult the preloading commands yourself.</p>
+		<h4 id="use-leaf-preload-async">Async-only API coverage</h4>
+		<table class="table is-striped is-hoverable">
+			<thead>
+				<tr>
+					<th>Runtime</th>
+					<th>Command</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Ant</td>
+					<td><code>ant --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Bun</td>
+					<td><code>bun run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Deno</td>
+					<td><code>deno run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Ende</td>
+					<td><code>ende run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Node.js</td>
+					<td><code>node --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Porffor</td>
+					<td><code>porf --module --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Txiki.js</td>
+					<td><code>tjs run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...</code></td>
+				</tr>
+			</tbody>
+		</table>
+		<h4 id="use-leaf-preload-full">Full API coverage</h4>
+		<table class="table is-striped is-hoverable">
+			<thead>
+				<tr>
+					<th>Runtime</th>
+					<th>Command</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Ant</td>
+					<td><code>ant --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Bun</td>
+					<td><code>bun run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Deno</td>
+					<td><code>deno run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Ende</td>
+					<td><code>ende run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Node.js</td>
+					<td><code>node --import ./libs/fly-leaf@ltgcgo/loader.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Porffor</td>
+					<td><code>porf --module --import ./libs/fly-leaf@ltgcgo/loader.mjs ...</code></td>
+				</tr>
+			</tbody>
+		</table>
+		<h3 id="use-leaf-import">Import</h3>
+		<p>To make sure Fly Leaf remains available regardless of the presence of preload, you can import Fly Leaf as a whole in your project, or import the required APIs granularly, which is not recommended.</p>
+		<p>Apart from vendoring, you can import via direct HTTP(S) imports, import maps, JSR, or alternative registries, whichever is available and convenient. If Fly Leaf is going to be included in a pre-compiled bundle intended for a single runtime, use the separate <code>r*.*.mjs</code> versions instead.</p>
+		<!-- Don't ask how I made the syntax highlighting here, I did this manually. -->
+		<div class="px-3 py-3 verbose-text functional-text has-text-grey-light has-background-black">
+// Default import. (recommended)
+<span class="has-text-info">import</span> <span class="has-text-success">Leaf</span> <span class="has-text-info">from</span> <span class="has-text-warning">"./libs/fly-leaf@ltgcgo/leaf.full.mjs"</span><span class="has-text-white">;</span>
+// Or glob import.
+<span class="has-text-info">import</span> <span class="has-text-white">*</span> <span class="has-text-info">as</span> <span class="has-text-success">Leaf</span> <span class="has-text-info">from</span> <span class="has-text-warning">"./libs/fly-leaf@ltgcgo/leaf.full.mjs"</span><span class="has-text-white">;</span>
+// Or runtime-specific import, default or glob.
+<span class="has-text-info">import</span> <span class="has-text-success">Leaf</span> <span class="has-text-info">from</span> <span class="has-text-warning">"./libs/fly-leaf@ltgcgo/rt.node.mjs"</span><span class="has-text-white">;</span>
+// Default import is also available for async-only variants.
+<span class="has-text-info">import</span> <span class="has-text-success">Leaf</span> <span class="has-text-info">from</span> <span class="has-text-warning">"./libs/fly-leaf@ltgcgo/leaf.async.mjs"</span><span class="has-text-white">;</span>
+// As well as glob import.
+<span class="has-text-info">import</span> <span class="has-text-white">*</span> <span class="has-text-info">as</span> <span class="has-text-success">Leaf</span> <span class="has-text-info">from</span> <span class="has-text-warning">"./libs/fly-leaf@ltgcgo/leaf.async.mjs"</span><span class="has-text-white">;</span>
+// And runtime-specific import, default or glob.
+<span class="has-text-info">import</span> <span class="has-text-success">Leaf</span> <span class="has-text-info">from</span> <span class="has-text-warning">"./libs/fly-leaf@ltgcgo/ra.node.mjs"</span><span class="has-text-white">;</span>
+		</div>
 		<h2 id="dist-fly-leaf">Distribution channels</h2>
+		<p>Fly Leaf is distributed via various channels. Vendoring is the recommended approach for loading Fly Leaf that sidesteps runtime feature support altogether. All examples below assume the library is vendored under <code>./libs/fly-leaf@ltgcgo/</code>, but the exact path may vary.</p>
 		<table class="table is-striped is-hoverable">
 			<thead>
 				<tr>
@@ -111,7 +214,43 @@
 		</div>
 	</div>
 	<div class="container content mb-0 px-4 py-2 is-max-desktop">
+		<h2 id="use-vergilius">Using Vergilius</h2>
+		<p>Read the <a href="#dist-vergilius">distribution channels</a> section to download Vergilius.</p>
+		<h3 id="use-leaf-preload">Preloading</h3>
+		<p>If you're sure a crashing component is intended for a web-compliant environment without requiring any Deno API or runtime-specific API, you can choose to preload the conformance script without Fly Leaf. Note that Vergilius alone cannot block runtime-specific imports.</p>
+		<p>Certain runtimes are already web-compliant, including Ende and Txiki.js.</p>
+		<table class="table is-striped is-hoverable">
+			<thead>
+				<tr>
+					<th>Runtime</th>
+					<th>Command</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Ant</td>
+					<td><code>ant --preload ./libs/fly-leaf@ltgcgo/vergilius.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Bun</td>
+					<td><code>bun run --preload ./libs/fly-leaf@ltgcgo/vergilius.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Deno</td>
+					<td><code>deno run --preload ./libs/fly-leaf@ltgcgo/vergilius.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Node.js</td>
+					<td><code>node --import ./libs/fly-leaf@ltgcgo/vergilius.mjs ...</code></td>
+				</tr>
+				<tr>
+					<td>Porffor</td>
+					<td><code>porf --module --import ./libs/fly-leaf@ltgcgo/vergilius.mjs ...</code></td>
+				</tr>
+			</tbody>
+		</table>
 		<h2 id="dist-vergilius">Distribution channels</h2>
+		<p>Fly Leaf is distributed via various channels. Vendoring is the recommended approach for loading Fly Leaf that sidesteps runtime feature support altogether. All examples below assume the library is vendored under <code>./libs/fly-leaf@ltgcgo/vergilius.mjs</code>, but the exact path may vary.</p>
 		<table class="table is-striped is-hoverable">
 			<thead>
 				<tr>
@@ -145,7 +284,6 @@
 					<td>JSR</td>
 					<td><a target="_blank" href="https://jsr.io/@ltgc/fly-leaf"><code>@ltgc/fly-leaf/vergilius</code></a></td>
 					<td><a target="_blank" href="https://jsr.io/@ltgc/fly-leaf/doc/vergilius/">View</a></td>
-					<td></td>
 				</tr>
 				<tr>
 					<td>NPMJS</td>

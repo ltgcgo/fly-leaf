@@ -22,19 +22,25 @@ Fly Leaf has source code distributed on [Codeberg](https://codeberg.org/ltgc/fly
 Looking for runtime container images without Fly Leaf bundled? Check out Stratus ([Docker Hub](https://hub.docker.com/r/ltgc/stratus), [GitHub Packages](https://github.com/orgs/ltgcgo/packages/container/package/stratus), [Codeberg Packages](https://codeberg.org/ltgc/-/packages/container/stratus), [Codeberg](https://codeberg.org/ltgc/stratus), [GitHub](https://github.com/ltgcgo/stratus))!
 
 ## Quick Start
-Vendoring is the current recommended approach for loading _Fly Leaf_ that sidesteps runtime feature support altogether. All examples below assume the library is vendored under `./libs/fly-leaf@ltgcgo/`.
+Vendoring is the recommended approach for loading _Fly Leaf_ that sidesteps runtime feature support altogether. All examples below assume the library is vendored under `./libs/fly-leaf@ltgcgo/`, but the exact path may vary.
 
-Unless explicitly specified otherwise in the API documentation, always assume Fly Leaf to be reproducing exact behaviour of actual Deno. If it mismatches Deno deterministically and it's not documented, it is a bug in Fly Leaf unless Deno uses Node.js paradigms. If Leaf is genuinely unable to reproduce the API surface, at least without extra gotchas, `leaf*`-prefixed alternatives with more or less the same surface will be introduced alongside the non-prefixed versions with very basic guarantees.
+Unless explicitly specified otherwise in the API documentation, always assume Fly Leaf to be reproducing exact behaviour of actual Deno. If it mismatches Deno deterministically and it's not documented, it is a bug in Fly Leaf unless Deno uses Node.js paradigms.
+
+If Leaf is genuinely unable to reproduce the API surface, at least without extra gotchas, `leaf*`-prefixed alternatives with more or less the same surface will be introduced alongside the non-prefixed versions with very basic guarantees.
 
 ### Conformance without shims
-If you're sure a crashing component is intended for a web-compliant environment without requiring any Deno API or runtime-specific API, you can choose to use the conformance script without Fly Leaf.
+If you're sure a crashing component is intended for a web-compliant environment without requiring any Deno API or runtime-specific API, you can choose to preload the conformance script without Fly Leaf. Note that Vergilius alone cannot block runtime-specific imports.
 
 - Ant: `ant --preload ./libs/fly-leaf@ltgcgo/vergilius.mjs ...`
 - Bun: `bun run --preload ./libs/fly-leaf@ltgcgo/vergilius.mjs ...`
+- Deno: `deno run --preload ./libs/fly-leaf@ltgcgo/vergilius.mjs ...`
 - Node.js: `node --import ./libs/fly-leaf@ltgcgo/vergilius.mjs ...`
+- Porffor: `porf --module --import ./libs/fly-leaf@ltgcgo/vergilius.mjs ...`
 
 ### Deno globals
-Preloading the Fly Leaf loader is always the recommended way of using Fly Leaf, causing the Deno globals to be installed without requiring any code change. If provided in releases, you can also use Belladonna instead for more or less the same behaviour. Normal Deno methods and properties should be available under `Deno`, but `leaf*` variants are only guaranteed to appear in `Leaf` due to possible oversights.
+Preloading the Fly Leaf loader is always the recommended way of using Fly Leaf, causing the Deno globals to be installed without requiring any code change. Normal Deno methods and properties should be available under `Deno`, but `leaf*` variants are only guaranteed to appear in `Leaf` due to possible oversights.
+
+If provided in releases, you can also use Belladonna instead for more or less the same behaviour.
 
 - Ant: `ant --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
 - Bun: `bun run --preload ./libs/fly-leaf@ltgcgo/loader.mjs ...`
@@ -51,6 +57,7 @@ Async-only variants are available as well.
 - Ende: `ende run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Node.js: `node --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 - Porffor: `porf --module --import ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
+- Txiki.js: `tjs run --preload ./libs/fly-leaf@ltgcgo/loadAsync.mjs ...`
 
 Directly using Fly Leaf types is also possible.
 ```js
@@ -71,30 +78,37 @@ import "./libs/fly-leaf@ltgcgo/loader.d.mts";
 
 All supported runtimes set `Deno.version.backend` and `Deno.version.engine`. For a list of valid values, see the [runtimes](#runtimes) section below.
 
-Runtimes may not actually execute the loader in the context of REPL, so debug with caution. Both Porffor and Txiki do not support preloading.
+Runtimes may not actually execute the loader in the context of REPL, so debug with caution.
 
 ### Force import
-To make sure _Fly Leaf_ remains available regardless of runtime, you can import _Fly Leaf_ as a whole in your project, or import the required APIs granularly. Apart from vendoring, you can import via direct HTTP(S) imports, import maps, or JSR, whichever is available and convenient.
+To make sure _Fly Leaf_ remains available regardless of the presence of preload, you can import _Fly Leaf_ as a whole in your project, or import the required APIs granularly, which is not recommended. Apart from vendoring, you can import via direct HTTP(S) imports, import maps, JSR, or alternative registries, whichever is available and convenient.
 
-If Fly Leaf is going to be included in a pre-compiled bundle intended for a single runtime, use the separate `rt.*.mjs` versions instead.
+If Fly Leaf is going to be included in a pre-compiled bundle intended for a single runtime, use the separate `r*.*.mjs` versions instead.
 
 ```js
 // Default import. (recommended)
 import Leaf from "./libs/fly-leaf@ltgcgo/leaf.full.mjs";
 // Or glob import.
 import * as Leaf from "./libs/fly-leaf@ltgcgo/leaf.full.mjs";
+// Or runtime-specific import, default or glob.
+import Leaf from "./libs/fly-leaf@ltgcgo/rt.node.mjs";
 // Default import is also available for async-only variants.
 import Leaf from "./libs/fly-leaf@ltgcgo/leaf.async.mjs";
 // As well as glob import.
 import * as Leaf from "./libs/fly-leaf@ltgcgo/leaf.async.mjs";
+// And runtime-specific import, default or glob.
+import Leaf from "./libs/fly-leaf@ltgcgo/ra.node.mjs";
 ```
 
 ## Support
 ### Variants
 Fly Leaf offers two separate variants of the same Deno API. Unless absolutely needed, it's generally recommended to use the async-only variant.
 
-- [x] Async-only: When both the synchronous and the asynchronous versions of the same API exist, subject to runtime feature availability, this Fly Leaf variant implements only the asynchronous subset of the full variant. This allows Fly Leaf to support more runtimes and use more runtime-native features.
-- [x] Full: This version offers the entire collection of in-scope Deno APIs, subject to runtime feature availability.
+- [x] Async-only: When both the synchronous and the asynchronous versions of the same API exist, subject to runtime feature availability, this Fly Leaf variant implements only the asynchronous subset of the Deno APIs. This allows Fly Leaf to support more runtimes and use more runtime-native features.
+- [x] Full: This variant offers the entire collection of in-scope Deno APIs, subject to runtime feature availability.
+
+### Runtimes
+Despite the documented support floor, unless your requirements state otherwise, always prefer the latest version of the runtime. Support floors can be raised at any release despite our best efforts to keep them down, due to runtime feature set and behaviour realities.
 
 Do notice that certain deviations are intended to surface programming hacks.
 - Constructor name mismatches are intended, so don't rely on those for identification, but actual `Deno`/`Leaf` constructor instances.
@@ -102,9 +116,6 @@ Do notice that certain deviations are intended to surface programming hacks.
   - Default `AbortError` messages generated by `AbortSignal`.
   - Errors on direct constructor calls without `new`.
 - `null` and `undefined` in file system paths are treated as invalid.
-
-### Runtimes
-Despite the documented support floor, unless your requirements state otherwise, always prefer the latest version of the runtime. Support floors can be raised at any release despite our best efforts to keep them down, due to runtime feature set and behaviour realities.
 
 | S | A | Runtime | `backend` | `engine` | Support floor |
 | - | - | ------- | --------- | -------- | ------------- |

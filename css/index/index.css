@@ -80,6 +80,14 @@ span.highlight {
 	font-weight: 900;
 	font-family: 'Manrope';
 }
+.verbose-text, .functional-text {
+	white-space: pre-wrap;
+	tab-size: 4;
+	word-wrap: anywhere;
+}
+.functional-text {
+	font-family: monospace;
+}
 
 @media (prefers-color-scheme: dark) {
 	.bg-intro {
