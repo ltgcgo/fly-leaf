@@ -2,6 +2,8 @@
 // 2026-2026 © Lightingale Community
 // Licensed under GNU LGPL v3.0+ license.
 
+"use strict";
+
 // This validation ensures that the validator APIs themselves are functioning as intended.
 // This can also used as an example of how to structure tests around Fly Leaf to make the tests themselves portable.
 

@@ -2,6 +2,8 @@
 // 2026-2026 © Lightingale Community
 // Licensed under GNU LGPL v3.0+ license.
 
+"use strict";
+
 /**
 This validation ensures that the validator APIs themselves are functioning as intended. If the file causes the runtime to crash, instead of reporting three errors and exiting with exit code set to `1` gracefully, this foundational guarantee breaks. If the pure console call output of this file does not match what's described, this foundational guarantee also breaks.
 ```md

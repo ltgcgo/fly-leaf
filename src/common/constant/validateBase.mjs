@@ -21,6 +21,17 @@ export function validatorState(e) {
 };
 const checkFormats = new Set("pretty,dot,tap".split(",")); // JUnit will not be supported until an XML roundtripper is available.
 export const textCheckFormats = [... checkFormats].join(", ");
+const u8Enc = new TextEncoder();
+/** @param {import("../../leaf.async/index.d.mts").LeafStandardSink} target
+* @param {string} text */
+const printf = async function (target, text) {
+	if (!target?.writable) return;
+	const writer = target.writable?.getWriter?.();
+	if (!writer) return;
+	await writer.write(u8Enc.encode(text));
+	await writer.ready;
+	writer.releaseLock();
+};
 
 const colour = {
 	"clear": "",
@@ -49,6 +60,11 @@ export const statusOk = `${colour.pass}ok${colour.clear}`;
 export const statusIgnore = `${colour.warn}ignored${colour.clear}`;
 export const statusFail = `${colour.fail}FAILED${colour.clear}`;
 export const statusRetry = `${colour.warn}retrying (attempt <attemptNo> failed)${colour.clear}`;
+export const statusDots = [
+	`${colour.pad}.${colour.clear}`,
+	`${colour.pass},${colour.clear}`,
+	`${colour.failBold}!${colour.clear}`
+];
 
 // Banners.
 export const bannerCheck = `${colour.pad}running <countTest> <nounTest> from <path>${colour.clear}`;
@@ -71,7 +87,7 @@ ${colour.failHiLt} FAILURES ${colour.clear}
 
 // Entries.
 export const entryCheckStart = `<name> ... `;
-export const entryCheckStop = `\x8d\r<name> ... <status> ${colour.pad}(<duration>)${colour.clear}`;
+export const entryCheckStop = `<name> ... <status> ${colour.pad}(<duration>)${colour.clear}`;
 export const entryCheckError = `<name> ${colour.pad}=> <location>${colour.clear}`;
 export const entryCheckErrorDesc = `${colour.failBold}error${colour.clear}: <error>`;
 
@@ -115,6 +131,7 @@ export function isInvalidCheckFormat(format) {
 		case null:
 		case undefined:
 		case "":
+		case "dot":
 		case "pretty": {
 			return false;
 			break;
@@ -124,14 +141,30 @@ export function isInvalidCheckFormat(format) {
 		};
 	};
 };
+export function showCheckDotResult(status) {
+	return printf(self.Deno?.stdout, statusDots[status]);
+};
 export function showCheckStart(name) {
 	console.info(entryCheckStart
 		.replace("<name>", name)
 	);
 };
+export function showCheckStartShort(name) {
+	return printf(self.Deno?.stdout, entryCheckStart
+		.replace("<name>", name)
+	);
+};
 export function showCheckRetry(name, attemptNo, errUnion) {
 	console.info(entryCheckStop
-		.replace("<name>", name)
+		.replace("<name>", `\x8d\r${name}`)
+		.replace("<status>",
+			statusRetry.replace("<attemptNo>", attemptNo)
+		).replace("<duration>", typeof errUnion === "object" ? `Uncaught ${errUnion.name}: ${errUnion.message}` : `Uncaught ${JSON.stringify(errUnion) ?? errUnion?.toString() ?? "<nullish>"}`)
+	);
+};
+export function showCheckRetryShort(name, attemptNo, errUnion) {
+	console.info(entryCheckStop
+		.replace("<name> ... ", "")
 		.replace("<status>",
 			statusRetry.replace("<attemptNo>", attemptNo)
 		).replace("<duration>", typeof errUnion === "object" ? `Uncaught ${errUnion.name}: ${errUnion.message}` : `Uncaught ${JSON.stringify(errUnion) ?? errUnion?.toString() ?? "<nullish>"}`)
@@ -139,7 +172,14 @@ export function showCheckRetry(name, attemptNo, errUnion) {
 };
 export function showCheckStop(name, status, duration) {
 	console.info(entryCheckStop
-		.replace("<name>", name)
+		.replace("<name>", `\x8d\r${name}`)
+		.replace("<status>", [statusOk, statusIgnore, statusFail][status])
+		.replace("<duration>", normaliseDuration(duration))
+	);
+};
+export function showCheckStopShort(name, status, duration) {
+	console.info(entryCheckStop
+		.replace("<name> ... ", "")
 		.replace("<status>", [statusOk, statusIgnore, statusFail][status])
 		.replace("<duration>", normaliseDuration(duration))
 	);

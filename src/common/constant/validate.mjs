@@ -151,8 +151,11 @@ const replacePaths = (unclean) => {
 * @param {Leaf.LeafTestSubject<Leaf.LeafBenchmarkSession|Leaf.LeafCheckSession>} subject
 * @param {Leaf.LeafBenchmarkEntry|Leaf.LeafCheckEntry} entry
 * @param {LeafBenchmarkSession|LeafCheckSession} context
+* @param {{
+* 	reporter?: string;
+* }} [isBelladonna]
 * @returns {Promise<0|1|2>} */
-const executeCheck = async function (isHook, name, subject, entry, context) {
+const executeCheck = async function (isHook, name, subject, entry, context, isBelladonna) {
 	let passStatus = 0; // [**pass**, flaky, fail]
 	deepDebug && console.debug([
 		"subject",
@@ -182,7 +185,23 @@ const executeCheck = async function (isHook, name, subject, entry, context) {
 					passStatus = 1;
 					let timedOut = false;
 					for (let j = 1; j <= entry.retry; j ++) {
-						messages.showCheckRetry(name, j, errUnion);
+						if (isBelladonna) {
+							switch (isBelladonna.reporter) {
+								case null:
+								case undefined:
+								case "pretty": {
+									messages.showCheckRetryShort(name, j, errUnion);
+									await messages.showCheckStartShort(name);
+									break;
+								};
+								case "dot": {
+									// Retries do not output anything.
+									break;
+								};
+							};
+						} else {
+							messages.showCheckRetry(name, j, errUnion);
+						};
 						try {
 							context[KeyStartAt] = performance.now();
 							await subject(currentContext);
@@ -257,11 +276,13 @@ export const runBellValidator = async (context) => {
 				messages.showCheckErrorDesc(new ValidatorInternalText(`invalid value '${reporter}' for '--reporter': possible values: ${messages.textCheckFormats}`));
 				return;
 			};
-			console.info(messages.bannerCheck
-				.replace("<countTest>", registered.length)
-				.replace("<nounTest>", messages.nounTest[+ (registered.length >= 2)])
-				.replace("<path>", path)
-			);
+			if (reporter === "pretty") {
+				console.info(messages.bannerCheck
+					.replace("<countTest>", registered.length)
+					.replace("<nounTest>", messages.nounTest[+ (registered.length >= 2)])
+					.replace("<path>", path)
+				);
+			};
 			let entireDuration = 0;
 			for (const e of hookAllBefore) {
 				try {
@@ -275,13 +296,23 @@ export const runBellValidator = async (context) => {
 			const ignored = [];
 			for (const e of registered) {
 				const [name, subject, entry] = splitArgs.apply(null, e);
+				if (reporter === "pretty") {
+					await messages.showCheckStartShort(name);
+				};
 				if (entry?.ignore) {
-					messages.showCheckStart(name);
-					messages.showCheckStop(name, 1, 0);
+					switch (reporter) {
+						case "pretty": {
+							messages.showCheckStopShort(name, 1, 0);
+							break;
+						};
+						case "dot": {
+							await messages.showCheckDotResult(1);
+							break;
+						};
+					};
 					ignored.push([name]);
 					continue;
 				};
-				messages.showCheckStart(name);
 				for (const e of hookEachBefore) {
 					try {
 						await e.apply(null);
@@ -294,7 +325,9 @@ export const runBellValidator = async (context) => {
 					checkContext[KeyRunCount] += Math.floor(entry.repeats);
 				};
 				try {
-					switch (await executeCheck(0, name, subject, entry, checkContext)) {
+					switch (await executeCheck(0, name, subject, entry, checkContext, {
+						reporter
+					})) {
 						case 1: {
 							flakies.push([name]);
 							break;
@@ -315,7 +348,16 @@ export const runBellValidator = async (context) => {
 						// What to put in this hook?
 					};
 				};
-				messages.showCheckStop(name, checkContext[KeyEntryState] ? 2 : 0, currentContext[KeyDuration] || 0);
+				switch (reporter) {
+					case "pretty": {
+						messages.showCheckStopShort(name, checkContext[KeyEntryState] ? 2 : 0, currentContext[KeyDuration] || 0);
+						break;
+					};
+					case "dot": {
+						await messages.showCheckDotResult(checkContext[KeyEntryState] ? 2 : 0);
+						break;
+					};
+				};
 				entireDuration += currentContext[KeyDuration];
 			};
 			for (const e of hookAllAfter) {
