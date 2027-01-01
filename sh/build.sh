@@ -61,6 +61,11 @@ if [ -d "./src" ]; then
 			if [ -d "src/${dir}/${dir}" ] ; then
 				cp -r "src/${dir}/${dir}" "dist"
 			fi
+			if [ -f "src/${dir}/index.js" ] ; then
+				sed -i "1i\\
+/* @ts-self-types=\"./${dir}.d.ts\" */
+" "dist/${dir}.js"
+			fi
 		fi
 		if [ -f "src/${dir}/index.mjs" ] ; then
 			echo "Building JS module \"${dir}\"..."
@@ -75,6 +80,11 @@ if [ -d "./src" ]; then
 			sed -zEi 's#from "\.\.\/\.\.\/libs\/#from "../libs/#g' "dist/${dir}.d.mts"
 			if [ -d "src/${dir}/${dir}" ] ; then
 				cp -r "src/${dir}/${dir}" "dist"
+			fi
+			if [ -f "src/${dir}/index.mjs" ] ; then
+				sed -i "1i\\
+/* @ts-self-types=\"./${dir}.d.mts\" */
+" "dist/${dir}.mjs"
 			fi
 		fi
 	done
