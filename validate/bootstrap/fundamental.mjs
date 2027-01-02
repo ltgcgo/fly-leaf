@@ -77,7 +77,7 @@ let shimmer = 4;
 Deno.test({
 	"repeats": 3,
 	"retry": 4,
-	"fn": async function repeated (e) {
+	"fn": async function repeatedFloppy (e) {
 		console.info("This line should be printed 16 times.");
 		if (-- shimmer > 0) {
 			throw("Bogus error.");

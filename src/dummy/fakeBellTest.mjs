@@ -31,6 +31,6 @@ await (async function main() {
 	await import(pathUrlObject.pathname);
 	await LeafInstance._bell_life_tlaEnd_({
 		"invokeScript": LeafInstance.args[0],
-		"testReporter": LeafInstance.env.get("BELL_FORMAT_VALIDATOR")
+		"testReporter": LeafInstance.env.get("BELL_CHECK_FORMAT")
 	});
 })();

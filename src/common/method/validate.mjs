@@ -16,7 +16,7 @@ const debugMode = true;
 };*/
 
 export function test(...args) {
-	ValidatorInternals.testExternal(args);
+	ValidatorInternals.testExternal(args, new Error("Register location."));
 };
 test.ignore = null;
 test.only = null;

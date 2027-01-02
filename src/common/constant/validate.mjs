@@ -96,6 +96,7 @@ const hookEachAfter = []; // Stack.
 const hookAllBefore = []; // Queue. Only use this with Belladonna!
 /** @type {import("../../leaf.async/leaf.async/conventions.d.mts").MethodRunnable[]} */
 const hookAllAfter = []; // Stack. Only use this with Belladonna!
+/** @type {[string, Function, import("../../leaf.async/index.d.mts").LeafCheckEntry, string][]} */
 const registered = []; // Queue. Only use this with Belladonna!
 let currentContext;
 /** @type {[string, Leaf.LeafTestSubject<Leaf.LeafBenchmarkSession|Leaf.LeafCheckSession>, Leaf.LeafBenchmarkEntry|Leaf.LeafCheckEntry]?} */
@@ -113,13 +114,13 @@ const getRootContext = function (rootClass, name) {
 const getStackPath = function (err, targetDepth = 0, stopHere = false) {
 	//const skipDepth = 4;
 	if (typeof err !== "object") {
-		return "<N/A>";
+		return stopHere ? "<N/A>" : undefined;
 		//return stopHere ? "<invalid>" : getStackPath(new Error(), targetDepth + skipDepth, true);
 	};
 	let depth = 0;
 	const iterator = err.stack?.matchAll(StackLineMatcher);
 	if (!iterator) {
-		return "<unknown>";
+		return stopHere ? "<unknown>" : null;
 		//return stopHere ? "<unknown>" : getStackPath(new Error(), targetDepth + skipDepth, true);
 	};
 	for (const line of iterator) {
@@ -140,7 +141,7 @@ const getStackPath = function (err, targetDepth = 0, stopHere = false) {
 		};
 		depth ++;
 	};
-	return "<breached>";
+	return stopHere ? "<breached>" : null;
 };
 /** @param {string} unclean
 * @returns {string} */
@@ -287,7 +288,7 @@ const scheduleJob = function (isHook, name, subject, entry, context) {
 export const runBellValidator = async (context) => {
 	if (registered.length < 1) return;
 	const path = context?.invokeScript ?? "<not provided>";
-	const reporter = context?.testReporter ?? "pretty";
+	const checkFormat = context?.testReporter ?? "pretty";
 	populatePathReplace();
 	messages.colourProbe();
 	switch (validateType) {
@@ -297,11 +298,11 @@ export const runBellValidator = async (context) => {
 		};
 		case 2: {
 			// Checks.
-			if (messages.isInvalidCheckFormat(reporter)) {
-				messages.showCheckErrorDesc(new ValidatorInternalText(`invalid value '${reporter}' for '--reporter': possible values: ${messages.textCheckFormats}`));
+			if (messages.isInvalidCheckFormat(checkFormat)) {
+				messages.showCheckErrorDesc(new ValidatorInternalText(`invalid value '${checkFormat}' for '--reporter': possible values: ${messages.textCheckFormats}`));
 				return;
 			};
-			if (reporter === "pretty") {
+			if (checkFormat === "pretty") {
 				RealConsole.info(messages.bannerCheck
 					.replace("<countTest>", registered.length)
 					.replace("<nounTest>", messages.nounTest[+ (registered.length >= 2)])
@@ -330,12 +331,12 @@ export const runBellValidator = async (context) => {
 			setConsoleChangeBanner(messages.seperateBodyStart);
 			for (const e of registered) {
 				consoleInvocationCount = consoleRetrievals;
-				const [name, subject, entry] = splitArgs.apply(null, e);
-				if (reporter === "pretty") {
+				const [name, subject, entry, registerSite] = e;
+				if (checkFormat === "pretty") {
 					await messages.showCheckStartShort(name);
 				};
 				if (entry?.ignore) {
-					switch (reporter) {
+					switch (checkFormat) {
 						case "pretty": {
 							messages.showCheckStopShort(name, 1, 0);
 							break;
@@ -364,7 +365,7 @@ export const runBellValidator = async (context) => {
 				let isFloppy = false;
 				try {
 					switch (await executeCheck(0, name, subject, entry, checkContext, {
-						reporter
+						reporter: checkFormat
 					})) {
 						case 1: {
 							isFloppy = true;
@@ -378,7 +379,7 @@ export const runBellValidator = async (context) => {
 					failedAny = true;
 					checkContext[KeyEntryState] = 2;
 					validatorState(0);
-					errors.push([name, getStackPath(err, 0), err]);
+					errors.push([name, getStackPath(err, 0), err, registerSite]);
 				};
 				validatorState(4);
 				for (const e of hookEachAfter) {
@@ -390,7 +391,7 @@ export const runBellValidator = async (context) => {
 				};
 				validatorState(0);
 				printBannerIfChanged(consoleInvocationCount, messages.seperateBodyStop);
-				switch (reporter) {
+				switch (checkFormat) {
 					case "pretty": {
 						if (consoleInvocationCount < consoleRetrievals) {
 							await messages.showCheckStartShort(name);
@@ -428,10 +429,10 @@ export const runBellValidator = async (context) => {
 					if (i > 0) {
 						RealConsole.info("");
 					};
-					const [name, path, err] = errors[i];
+					const [name, path, err, registerPath] = errors[i];
 					RealConsole.info(messages.entryCheckError
 						.replace("<name>", name)
-						.replace("<location>", replacePaths(path))
+						.replace("<location>", replacePaths(path ?? registerPath))
 					);
 					messages.showCheckErrorDesc(err);
 					if (err.stack) {
@@ -439,10 +440,10 @@ export const runBellValidator = async (context) => {
 					};
 				};
 				RealConsole.info(messages.titleFailure);
-				for (const [name, path] of errors) {
+				for (const [name, path, err, registerPath] of errors) {
 					RealConsole.info(messages.entryCheckError
 						.replace("<name>", name)
-						.replace("<location>", replacePaths(path))
+						.replace("<location>", replacePaths(registerPath))
 					);
 				};
 				messages.showCheckFooter(
@@ -476,15 +477,15 @@ ValidatorInternals.benchExternal = function (args) {
 	};
 };
 /** @returns {void} */
-ValidatorInternals.testExternal = function (args) {
+ValidatorInternals.testExternal = function (args, registerSite) {
 	if (useAndTestTypeFail(2)) return;
 	messages.colourProbe();
 	const [name, subject, entry] = splitArgs.apply(null, args);
 	if (isBellActive) {
 		if (entry?.ignore) {
-			registered.push([name, {ignore: true}, dummyFunc]);
+			registered.push([name, dummyFunc, {ignore: true}, undefined]);
 		} else {
-			registered.push(args);
+			registered.push([name, subject, entry, getStackPath(registerSite, 1, true)]);
 		};
 	} else {
 		if (entry?.ignore) {
@@ -517,17 +518,18 @@ ValidatorInternals.testExternal = function (args) {
 			currentContext[KeyDuration] : 0);
 			if (currentContext?.[KeyEmbedError]) {
 				const err = currentContext[KeyEmbedError];
-				const errorSharedLine = messages.entryCheckError
-					.replace("<name>", name)
-					.replace("<location>", replacePaths(getStackPath(err, 0, true)));
 				RealConsole.info(messages.titleError);
-				RealConsole.info(errorSharedLine);
+				RealConsole.info(messages.entryCheckError
+					.replace("<name>", name)
+					.replace("<location>", replacePaths(getStackPath(err, 0) ?? getStackPath(registerSite, 1, true))));
 				messages.showCheckErrorDesc(err);
 				if (err.stack) {
 					RealConsole.info(replacePaths(err.stack.replace(`${err.name}: ${err.message}\n`, "")));
 				};
 				RealConsole.info(messages.titleFailure);
-				RealConsole.info(errorSharedLine);
+				RealConsole.info(messages.entryCheckError
+					.replace("<name>", name)
+					.replace("<location>", replacePaths(getStackPath(registerSite, 1, true))));
 				RealConsole.info("");
 			};
 			if (failedAny) Deno.exitCode = 1;

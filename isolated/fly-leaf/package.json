@@ -29,7 +29,7 @@
 	"engines": {
 		"node": ">=22.0.0"
 	},
-	"os": ["linux", "android", "darwin", "windows"],
+	"os": ["linux", "android", "darwin", "win32"],
 	"cpu": ["x64", "arm64", "riscv64"],
 	"files": [
 		"**.md",
