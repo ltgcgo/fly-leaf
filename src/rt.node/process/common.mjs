@@ -174,7 +174,7 @@ export const assertCwdSync = function (command, workingDir = cwd()) {
 		const folder = NodeFs.opendirSync(workingDir);
 		folder.closeSync();
 	} catch (err) {
-		const newError = new LeafMissing(`Failed to spawn '${command}': No such cwd '${workingDir}'`);
+		const newError = new LeafMissing(`Failed to spawn '${command}': No such cwd '${NodePath.resolve(cwd(), workingDir)}'`);
 		"code" in err && (newError.code = err.code);
 		throw(newError);
 	};

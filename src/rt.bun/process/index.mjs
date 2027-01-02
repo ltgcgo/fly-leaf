@@ -243,7 +243,7 @@ export const LeafCommand = class LeafCommand {
 	spawn() {
 		const upThis = this;
 		upThis.#assertCmd();
-		assertCwdSync(upThis.#command, upThis.#options?.cwd);
+		assertCwdSync(fileUrlToPath(upThis.#command), upThis.#options?.cwd);
 		return new LeafChildProcess(
 			upThis.#command,
 			upThis.#options?.args,
@@ -258,7 +258,7 @@ export const LeafCommand = class LeafCommand {
 		upThis.#assertCmd();
 		const options = upThis.#options;
 		refusePipedStdIn(options);
-		assertCwdSync(upThis.#command, upThis.#options?.cwd);
+		assertCwdSync(fileUrlToPath(upThis.#command), upThis.#options?.cwd);
 		return await internalWaitOutput(
 			options,
 			toTranslatedOptions(
@@ -273,7 +273,7 @@ export const LeafCommand = class LeafCommand {
 		upThis.#assertCmd();
 		const options = upThis.#options;
 		refusePipedStdIn(options);
-		assertCwdSync(upThis.#command, upThis.#options?.cwd);
+		assertCwdSync(fileUrlToPath(upThis.#command), upThis.#options?.cwd);
 		return internalWaitOutputSync(
 			toTranslatedOptions(
 				upThis.#command,
@@ -289,7 +289,7 @@ export const Command = LeafCommand;
 * @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} arg2 */
 export function spawn(command, optionOrArgs, arg2) {
 	const [args, options] = splitSpawnArgs(optionOrArgs, arg2);
-	assertCwdSync(command, options?.cwd);
+	assertCwdSync(fileUrlToPath(command), options?.cwd);
 	return new LeafChildProcess(command, args, options);
 };
 export const leafSpawn = async function (... args) {
@@ -302,7 +302,7 @@ export const leafSpawn = async function (... args) {
 export async function spawnAndWait(command, optionOrArgs, arg2) {
 	const [args, options] = splitSpawnArgs(optionOrArgs, arg2);
 	refusePipedStdIn(options);
-	assertCwdSync(command, options?.cwd);
+	assertCwdSync(fileUrlToPath(command), options?.cwd);
 	return await internalWaitOutput(
 		options,
 		toTranslatedOptions(
@@ -317,7 +317,7 @@ export async function spawnAndWait(command, optionOrArgs, arg2) {
 export function spawnAndWaitSync(command, optionOrArgs, arg2) {
 	const [args, options] = splitSpawnArgs(optionOrArgs, arg2);
 	refusePipedStdIn(options);
-	assertCwdSync(command, options?.cwd);
+	assertCwdSync(fileUrlToPath(command), options?.cwd);
 	return internalWaitOutputSync(
 		toTranslatedOptions(
 			command, args,
