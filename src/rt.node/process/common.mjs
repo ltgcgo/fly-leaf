@@ -166,6 +166,19 @@ const commandWindows = function (path, outerError = {}) {
 	if (commandValid(`${path}.exe`, false, outerError)) return true;
 	return false;
 };
+export const assertCwdSync = function (command, workingDir = cwd()) {
+	if (typeof command !== "string") {
+		throw(new TypeError("Command must be a string."));
+	};
+	try {
+		const folder = NodeFs.opendirSync(workingDir);
+		folder.closeSync();
+	} catch (err) {
+		const newError = new LeafMissing(`Failed to spawn '${command}': No such cwd '${workingDir}'`);
+		"code" in err && (newError.code = err.code);
+		throw(newError);
+	};
+};
 /** @param {string} command */
 export const assertCommandSync = function (command, workingDir = cwd()) {
 	if (typeof command !== "string") {

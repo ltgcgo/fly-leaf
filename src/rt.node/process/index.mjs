@@ -15,9 +15,13 @@ import {
 } from "../../common/class/process.mjs";
 import { toExtendedReadable, toUint8Array } from "../../common/method/transform.mjs";
 import { fileUrlToPath } from "../../common/method/normaliser.mjs";
-import { outputIsPiped, refusePipedStdIn, splitSpawnArgs } from "../../common/method/process.mjs";
+import {
+	outputIsPiped,
+	refusePipedStdIn,
+	splitSpawnArgs
+} from "../../common/method/process.mjs";
 import { fromDenoModern } from "./translate.mjs";
-import { assertCommandSync } from "./common.mjs";
+import { assertCommandSync, assertCwdSync } from "./common.mjs";
 
 import { env } from "../../ra.node/env/index.mjs";
 import { deepUnwrap } from "../../vergilius/restrict.mjs";
@@ -211,6 +215,7 @@ export const LeafCommand = class LeafCommand {
 	spawn() {
 		const upThis = this;
 		upThis.#assertCmd();
+		assertCwdSync(upThis.#command, upThis.#options?.cwd);
 		assertCommandSync(upThis.#command, upThis.#options?.cwd);
 		return new LeafChildProcess(
 			upThis.#command,
@@ -221,6 +226,7 @@ export const LeafCommand = class LeafCommand {
 	async leafSpawn() {
 		const upThis = this;
 		upThis.#assertCmd();
+		assertCwdSync(upThis.#command, options?.cwd);
 		const child = new LeafChildProcess(
 			upThis.#command,
 			upThis.#options?.args,
@@ -234,6 +240,7 @@ export const LeafCommand = class LeafCommand {
 		upThis.#assertCmd();
 		const options = upThis.#options;
 		refusePipedStdIn(options);
+		assertCwdSync(upThis.#command, options?.cwd);
 		const args = deepUnwrap(upThis.#options?.args) ?? [];
 		/** @type {NodeChildProcess.ChildProcess} */
 		const result = NodeChildProcess.spawn(
@@ -283,6 +290,7 @@ export const LeafCommand = class LeafCommand {
 		upThis.#assertCmd();
 		const options = upThis.#options;
 		refusePipedStdIn(options);
+		assertCwdSync(upThis.#command, options?.cwd);
 		const args = deepUnwrap(upThis.#options?.args) ?? [];
 		return internalWaitOutputSync(
 			upThis.#command, args,
@@ -319,6 +327,7 @@ export function kill(pid, signal = "SIGTERM") {
 * @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} arg2 */
 export function spawn(command, optionOrArgs, arg2) {
 	const [args, options] = splitSpawnArgs(optionOrArgs, arg2);
+	assertCwdSync(command, options?.cwd);
 	assertCommandSync(fileUrlToPath(command), options?.cwd);
 	return new LeafChildProcess(command, args, options);
 };
@@ -326,6 +335,7 @@ export function spawn(command, optionOrArgs, arg2) {
 * @param {import("../../leaf.full/index.d.mts").LeafCommandOptions} arg2 */
 export async function leafSpawn(command, optionOrArgs, arg2) {
 	const [args, options] = splitSpawnArgs(optionOrArgs, arg2);
+	assertCwdSync(command, options?.cwd);
 	const child = new LeafChildProcess(command, args, options);
 	await child[SymbolMixedAsyncParadigmResult];
 	return child;
@@ -337,6 +347,7 @@ export async function leafSpawn(command, optionOrArgs, arg2) {
 export function spawnAndWait(command, optionOrArgs, arg2) {
 	const [args, options] = splitSpawnArgs(optionOrArgs, arg2);
 	refusePipedStdIn(options);
+	assertCwdSync(command, options?.cwd);
 	return new Promise((resolve, reject) => {
 		const child = NodeChildProcess.execFile(fileUrlToPath(command), deepUnwrap(args), toTranslatedOptions(options, true), (err, stdout, stderr) => {
 			if (
@@ -380,6 +391,7 @@ export function spawnAndWait(command, optionOrArgs, arg2) {
 export function spawnAndWaitSync(command, optionOrArgs, arg2) {
 	const [args, options] = splitSpawnArgs(optionOrArgs, arg2);
 	refusePipedStdIn(options);
+	assertCwdSync(command, options?.cwd);
 	return internalWaitOutputSync(
 		command, args,
 		toTranslatedOptions(options, true)
