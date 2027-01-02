@@ -38,11 +38,11 @@ export function libuvToCmd(operation, code, codeNumber, err, source) {
 			break;
 		};
 		case "EACCES": {
-			result = new LeafPermDenied(`Failed to spawn '${source}': Permission denied (os error ${toErrorNumber(codeNumber)})`);
+			result = new LeafPermDenied(`Failed to ${operation} '${source}': Permission denied (os error ${toErrorNumber(codeNumber, 13)})`);
 			break;
 		};
 		case "ENOENT": {
-			result = new LeafMissing(`Failed to ${operation} '${source}': entity not found`);
+			result = new LeafMissing(`Failed to ${operation} '${source}': ${/[\/\\]/.test(source) ? `No such file or directory (os error ${toErrorNumber(codeNumber, 2)})` : "entity not found"}`);
 			break;
 		};
 		case "ESRCH": {

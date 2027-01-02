@@ -11,6 +11,7 @@ import { importNodeModule } from "../../ra.node/env/importer.mjs";
 import { build } from "../base/buildInfo.mjs";
 import { LeafMissing, LeafPermDenied } from "../../common/class/error.mjs";
 import { IsPathAbsolute } from "../../common/class/matchers.mjs";
+import { toCmd } from "../../ra.node/error/translate.mjs";
 
 const NodeFs = await importNodeModule("node:fs");
 const NodePath = await importNodeModule("node:path");
@@ -171,11 +172,11 @@ export const assertCommandSync = function (command, workingDir = cwd()) {
 		throw(new TypeError("Command must be a string."));
 	};
 	const osPaths = getOsPaths(workingDir);
+	let resolvedPath;
 	if (build.os === "windows") {
 		if (/^[A-Za-z]:|[\\/]/.test(command)) {
-			if (commandWindows(
-				NodePath.resolve(workingDir, command)
-			)) {
+			resolvedPath = NodePath.resolve(workingDir, command);
+			if (commandWindows(resolvedPath)) {
 				return;
 			};
 		} else {
@@ -191,12 +192,12 @@ export const assertCommandSync = function (command, workingDir = cwd()) {
 		let errorAccess = false;
 		const outerError = {};
 		if (command.includes(NodePath.sep)) {
-			const path = NodePath.resolve(workingDir, command);
+			resolvedPath = NodePath.resolve(workingDir, command);
 			if (commandValid(
-				path, true,
+				resolvedPath, true,
 				outerError
 			)) return;
-			errorAccess = outerError.code === "EACCES" ? path : undefined;
+			errorAccess = outerError.code === "EACCES" ? resolvedPath : undefined;
 		} else {
 			for (const osPath of osPaths) {
 				const path = NodePath.resolve(
@@ -213,8 +214,10 @@ export const assertCommandSync = function (command, workingDir = cwd()) {
 			};
 		};
 		if (errorAccess) {
-			throw(new LeafPermDenied(`Failed to spawn '${errorAccess}': Permission denied (os error 13)`));
+			throw(toCmd("spawn", {code: "EACCES", errno: 13, path: resolvedPath ?? command}));
+			//throw(new LeafPermDenied(`Failed to spawn '${errorAccess}': Permission denied (os error 13)`));
 		};
 	};
-	throw(new LeafMissing(`Failed to spawn '${command}': entity not found`));
+	throw(toCmd("spawn", {code: "ENOENT", errno: 2, path: resolvedPath ?? command}));
+	//throw(new LeafMissing(`Failed to spawn '${command}': entity not found`));
 };

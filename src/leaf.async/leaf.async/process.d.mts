@@ -194,9 +194,13 @@ export class LeafCommand<T extends LeafCommandOptions> {
 	output(): T["stdin"] extends "piped" ? Throws<TypeError, never> : Promise<LeafCommandOutput<"output", T>>;
 	/** Run the declared command.
 	*
-	* The Node.js, Ant, and Porffor implementation requires a preflight check to approach the API surface, which doesn't guarantee successful execution on successful returns, and can cause crashes. Prefer the `leaf*` equivalent instead. */
+	* The Node.js, Ant, and Porffor implementation requires a preflight check to approach the API surface, which doesn't guarantee successful execution on successful returns, and can cause crashes. Prefer the `leaf*` equivalent instead.
+	*
+	* If no preflight checks are incorporated, errored paths are passed along as-is without getting resolved, unless the runtime itself resolves them. */
 	spawn(): LeafChildProcess<T>;
-	/** The more deliverable equivalent of `spawn`. */
+	/** The more deliverable equivalent of `spawn`.
+	*
+	* Errored paths are passed along as-is without getting resolved, unless the runtime itself resolves them. */
 	leafSpawn(): Promise<LeafChildProcess<T>>;
 	constructor(command: string|URL, options?: T);
 }
@@ -221,9 +225,13 @@ export function leafRun<T extends LeafChildRunOptions>(details: T): Promise<Leaf
 export function spawn<T extends LeafCommandOptions>(command: string|URL, options?: T): LeafChildProcess<T>;
 /** Run a command directly as a child process. Unstable for Deno, a functional replacement of `run`.
 *
-* The Node.js, Ant, and Porffor implementation requires a preflight check to approach the API surface, which doesn't guarantee successful execution on successful returns, and can cause crashes. Prefer the `leaf*` equivalent instead. */
+* The Node.js, Ant, and Porffor implementation requires a preflight check to approach the API surface, which doesn't guarantee successful execution on successful returns, and can cause crashes. Prefer the `leaf*` equivalent instead.
+*
+* If no preflight checks are incorporated, errored paths are passed along as-is without getting resolved, unless the runtime itself resolves them. */
 export function spawn<T extends LeafCommandOptions>(command: string|URL, args: string[], options?: Omit<T, "args">): LeafChildProcess<T>;
-/** The more deliverable equivalent of `spawn`. */
+/** The more deliverable equivalent of `spawn`.
+*
+* Errored paths are passed along as-is without getting resolved, unless the runtime itself resolves them. */
 export function leafSpawn<T extends LeafCommandOptions>(command: string|URL, options?: T): Promise<LeafChildProcess<T>>;
 /** The more deliverable equivalent of `spawn`. */
 export function leafSpawn<T extends LeafCommandOptions>(command: string|URL, args: string[], options?: Omit<T, "args">): Promise<LeafChildProcess<T>>;
